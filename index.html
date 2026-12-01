@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#b83220"><title>SICC-FRT | Member Management</title>
+<style>
+:root{--red:#b83220;--orange:#ed7d31;--navy:#172b4d;--ink:#202938;--muted:#687386;--line:#e6e9ef;--bg:#f4f6f9;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,Segoe UI,Arial,sans-serif}
+header{background:linear-gradient(115deg,#9f251b,var(--red),var(--orange));color:white;padding:22px max(22px,calc((100% - 1180px)/2));display:flex;align-items:center;justify-content:space-between;gap:18px}
+.brand{display:flex;align-items:center;gap:14px}.mark{width:48px;height:48px;border:2px solid #ffffffa8;border-radius:14px;display:grid;place-items:center;font-weight:900;font-size:17px}.brand h1{font-size:19px;margin:0}.brand p{margin:2px 0 0;font-size:12px;opacity:.88}
+main{max-width:1180px;margin:28px auto;padding:0 20px}.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}.topline h2{margin:0;font-size:23px;color:var(--navy)}.muted{color:var(--muted);font-size:13px}
+.card{background:var(--white);border:1px solid var(--line);border-radius:15px;padding:20px;box-shadow:0 4px 18px #1b2c4410}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:27px;color:var(--navy);margin-top:5px}
+.toolbar{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:15px}.actions{display:flex;gap:9px;flex-wrap:wrap}
+button{border:0;border-radius:9px;padding:10px 15px;font-weight:650;cursor:pointer;background:var(--red);color:white}button.secondary{background:#edf0f5;color:var(--navy)}button.danger{background:#fff0ee;color:#a52b20}button:disabled{opacity:.5;cursor:not-allowed}
+input,select,textarea{width:100%;border:1px solid #d8dee8;border-radius:9px;padding:10px 11px;font:inherit;background:white;color:var(--ink)}input:focus,select:focus,textarea:focus{outline:2px solid #ed7d3150;border-color:var(--orange)}label{font-size:13px;font-weight:650;color:#465267;display:block;margin:0 0 6px}.field{margin-bottom:13px}.search{max-width:330px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);font-weight:700;background:#fafbfc}td strong{color:var(--navy)}.table-wrap{overflow-x:auto}.pill{display:inline-block;padding:3px 9px;border-radius:99px;background:#eaf7ef;color:#207344;font-size:12px}.pill.inactive{background:#f0f1f4;color:#697386}
+#loginPanel{max-width:430px;margin:55px auto}#loginPanel h2{margin-top:0;color:var(--navy)}.notice{padding:12px 14px;border-radius:9px;background:#fff7e8;color:#7b5013;font-size:13px;margin-bottom:14px}
+.hidden{display:none!important}.empty{text-align:center;padding:35px;color:var(--muted)}.modal-backdrop{position:fixed;inset:0;background:#10182788;display:grid;place-items:center;padding:16px;z-index:5}.modal{background:white;border-radius:16px;padding:22px;width:min(560px,100%);max-height:92vh;overflow:auto}.modal h3{margin:0 0 16px;color:var(--navy)}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.span2{grid-column:1/-1}.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:12px}.status{font-size:13px;margin-top:10px;min-height:20px;color:var(--muted)}footer{text-align:center;color:var(--muted);font-size:12px;padding:28px 15px}
+@media(max-width:650px){header{padding:17px 16px}.brand h1{font-size:16px}.stats{grid-template-columns:1fr 1fr}.topline{align-items:flex-start;flex-direction:column}.form-grid{grid-template-columns:1fr}.span2{grid-column:auto}.card{padding:14px}th,td{padding:10px 8px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="mark">FRT</div><div><h1>SICC — FIRST RESPONSE TEAM</h1><p>MEMBER MANAGEMENT SYSTEM</p></div></div><div id="headerUser" class="muted" style="color:#fff"></div></header>
+<main>
+<section id="loginPanel" class="card">
+<h2>Administrator Login</h2>
+<p class="muted">Sign in using an authorized SICC-FRT administrator account.</p>
+<div class="notice">Connect your Supabase project first. Follow the setup instructions in the repository README.</div>
+<div class="field"><label for="email">Email address</label><input id="email" type="email" autocomplete="username" placeholder="admin@example.com"></div>
+<div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Password"></div>
+<button id="loginBtn" style="width:100%">Sign in</button><div id="loginStatus" class="status" role="status"></div>
+</section>
+<section id="appPanel" class="hidden">
+<div class="topline"><div><h2>Members Directory</h2><div class="muted">Manage SICC-FRT member records and organizational assignments.</div></div><button class="secondary" id="logoutBtn">Sign out</button></div>
+<div class="stats">
+<div class="card stat"><small>Total members</small><strong id="totalCount">0</strong></div>
+<div class="card stat"><small>Active members</small><strong id="activeCount">0</strong></div>
+<div class="card stat"><small>Inactive members</small><strong id="inactiveCount">0</strong></div>
+</div>
+<div class="card">
+<div class="toolbar"><input class="search" id="search" placeholder="Search name, ID, position..." aria-label="Search members"><div class="actions"><button id="refreshBtn" class="secondary">Refresh</button><button id="addBtn">+ Add member</button></div></div>
+<div class="table-wrap"><table><thead><tr><th>Member</th><th>Member ID</th><th>Position</th><th>Contact</th><th>Status</th><th>Actions</th></tr></thead><tbody id="memberRows"></tbody></table></div>
+<div id="emptyState" class="empty hidden">No member records found. Select “Add member” to create the first record.</div>
+<div id="appStatus" class="status" role="status"></div>
+</div>
+</section>
+</main>
+<div id="modalWrap" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+<div class="modal"><h3 id="modalTitle">Add member</h3>
+<form id="memberForm"><input type="hidden" id="recordId">
+<div class="form-grid">
+<div class="field"><label for="full_name">Full name *</label><input id="full_name" required maxlength="120"></div>
+<div class="field"><label for="member_code">Member ID</label><input id="member_code" maxlength="40"></div>
+<div class="field"><label for="position">Position / designation</label><input id="position" maxlength="100"></div>
+<div class="field"><label for="contact_number">Contact number</label><input id="contact_number" maxlength="40"></div>
+<div class="field"><label for="email_address">Email address</label><input id="email_address" type="email" maxlength="160"></div>
+<div class="field"><label for="status">Membership status</label><select id="status"><option>Active</option><option>Inactive</option></select></div>
+<div class="field"><label for="date_joined">Date joined</label><input id="date_joined" type="date"></div>
+<div class="field span2"><label for="notes">Notes</label><textarea id="notes" rows="3" maxlength="1000" placeholder="Optional organizational notes only"></textarea></div>
+</div>
+<div class="modal-actions"><button type="button" class="secondary" id="cancelBtn">Cancel</button><button type="submit" id="saveBtn">Save member</button></div><div id="formStatus" class="status"></div>
+</form></div></div>
+<footer>SICC — First Response Team · Member Management System</footer>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+// Add your Supabase Project URL and anon/public key here. Never use a service_role key in this file.
+const SUPABASE_URL = 'YOUR_SUPABASE_PROJECT_URL';
+const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+const configured = SUPABASE_URL.startsWith('https://') && !SUPABASE_URL.includes('YOUR_') && !SUPABASE_ANON_KEY.includes('YOUR_');
+const $ = id => document.getElementById(id);
+let supabase = null, members = [];
+const say = (id,msg) => $(id).textContent = msg;
+if (configured) supabase = createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+else { $('loginBtn').disabled = true; say('loginStatus','Setup required: add your Supabase URL and anon key in index.html.'); }
+function showApp(user){$('loginPanel').classList.add('hidden');$('appPanel').classList.remove('hidden');$('headerUser').textContent=user.email||'Administrator';loadMembers();}
+function showLogin(){$('appPanel').classList.add('hidden');$('loginPanel').classList.remove('hidden');$('headerUser').textContent='';}
+async function loadMembers(){
+ say('appStatus','Loading member records...');
+ const {data,error}=await supabase.from('members').select('*').order('full_name');
+ if(error){say('appStatus',error.message);return;}
+ members=data||[]; render();
+}
+function render(){
+ const q=$('search').value.trim().toLowerCase();
+ const filtered=members.filter(m=>[m.full_name,m.member_code,m.position,m.contact_number,m.email_address].some(v=>(v||'').toLowerCase().includes(q)));
+ $('totalCount').textContent=members.length;
+ $('activeCount').textContent=members.filter(m=>m.status==='Active').length;
+ $('inactiveCount').textContent=members.filter(m=>m.status!=='Active').length;
+ $('memberRows').innerHTML=filtered.map(m=>`<tr><td><strong>${esc(m.full_name)}</strong><br><span class="muted">${esc(m.email_address||'')}</span></td><td>${esc(m.member_code||'—')}</td><td>${esc(m.position||'—')}</td><td>${esc(m.contact_number||'—')}</td><td><span class="pill ${m.status==='Active'?'':'inactive'}">${esc(m.status||'Inactive')}</span></td><td><div class="actions"><button class="secondary" data-edit="${m.id}">Edit</button><button class="danger" data-delete="${m.id}">Delete</button></div></td></tr>`).join('');
+ $('emptyState').classList.toggle('hidden',filtered.length!==0);
+ $('memberRows').querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click',()=>editMember(b.dataset.edit)));
+ $('memberRows').querySelectorAll('[data-delete]').forEach(b=>b.addEventListener('click',()=>deleteMember(b.dataset.delete)));
+}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function openModal(m=null){
+ $('memberForm').reset();$('recordId').value=m?.id||'';
+ $('modalTitle').textContent=m?'Edit member':'Add member';
+ ['full_name','member_code','position','contact_number','email_address','status','date_joined','notes'].forEach(k=>$(k).value=m?.[k]??(k==='status'?'Active':''));
+ say('formStatus','');$('modalWrap').classList.remove('hidden');$('full_name').focus();
+}
+function editMember(id){const m=members.find(x=>String(x.id)===String(id));if(m)openModal(m);}
+async function deleteMember(id){
+ const m=members.find(x=>String(x.id)===String(id));if(!m||!confirm('Delete the record for '+m.full_name+'? This cannot be undone.'))return;
+ const {error}=await supabase.from('members').delete().eq('id',id);
+ if(error){say('appStatus',error.message);return;}say('appStatus','Member record deleted.');loadMembers();
+}
+$('loginBtn').addEventListener('click',async()=>{
+ if(!supabase)return;say('loginStatus','Signing in...');
+ const {data,error}=await supabase.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+ if(error){say('loginStatus',error.message);return;}showApp(data.user);
+});
+$('logoutBtn').addEventListener('click',async()=>{await supabase.auth.signOut();showLogin();});
+$('addBtn').addEventListener('click',()=>openModal());
+$('cancelBtn').addEventListener('click',()=>$('modalWrap').classList.add('hidden'));
+$('refreshBtn').addEventListener('click',loadMembers);
+$('search').addEventListener('input',render);
+$('memberForm').addEventListener('submit',async e=>{
+ e.preventDefault();const id=$('recordId').value;
+ const payload={full_name:$('full_name').value.trim(),member_code:$('member_code').value.trim()||null,position:$('position').value.trim()||null,contact_number:$('contact_number').value.trim()||null,email_address:$('email_address').value.trim()||null,status:$('status').value,date_joined:$('date_joined').value||null,notes:$('notes').value.trim()||null};
+ if(!payload.full_name)return;
+ $('saveBtn').disabled=true;say('formStatus','Saving...');
+ const result=id?await supabase.from('members').update(payload).eq('id',id):await supabase.from('members').insert(payload);
+ $('saveBtn').disabled=false;
+ if(result.error){say('formStatus',result.error.message);return;}
+ $('modalWrap').classList.add('hidden');say('appStatus',id?'Member record updated.':'Member added.');await loadMembers();
+});
+$('modalWrap').addEventListener('click',e=>{if(e.target===$('modalWrap'))$('modalWrap').classList.add('hidden');});
+if(supabase){
+ const {data:{session}}=await supabase.auth.getSession();
+ if(session)showApp(session.user);
+ supabase.auth.onAuthStateChange((_event,session)=>{if(session)showApp(session.user);else showLogin();});
+}
+</script>
+</body></html>
