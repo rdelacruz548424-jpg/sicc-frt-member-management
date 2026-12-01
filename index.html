@@ -27,7 +27,7 @@ footer{background:#122740;color:#d8e1eb;padding:42px 0 20px}.footer-grid{display
 <header class="site-header"><div class="container nav">
 <a class="brand" href="#home"><div class="brand-mark">FRT</div><div><strong>SICC — FIRST RESPONSE TEAM</strong><small>READY TO RESPOND. COMMITTED TO SERVE.</small></div></a>
 <button class="menu-btn" id="menuBtn" aria-label="Open navigation">☰</button>
-<nav class="nav-links" id="navLinks"><a href="#about">About</a><a href="#members">Our Team</a><a href="#activities">Activities</a><a href="#gallery">Gallery</a><a href="#announcements">Announcements</a><a class="btn small" href="#contact">Contact</a></nav>
+<nav class="nav-links" id="navLinks"><a href="#about">About</a><a href="#members">Our Team</a><a href="#activities">Activities</a><a href="#gallery">Gallery</a><a href="#announcements">Announcements</a><a href="member-portal.html">Member Portal</a><a class="btn small" href="#contact">Contact</a></nav>
 </div></header>
 <main>
 <section class="hero" id="home"><div class="container hero-grid">
@@ -48,7 +48,7 @@ footer{background:#122740;color:#d8e1eb;padding:42px 0 20px}.footer-grid{display
 
 <section class="cta" id="contact"><div class="container cta-row"><div><h2>Safety is a shared responsibility.</h2><p>Learn more about SICC-FRT and our commitment to campus preparedness.</p></div><a class="btn light" href="https://www.facebook.com/" target="_blank" rel="noopener">Visit our Facebook page ↗</a></div></section>
 </main>
-<footer><div class="container"><div class="footer-grid"><div class="footer-brand"><strong>SICC — FIRST RESPONSE TEAM</strong><p>Samal Island City College<br>Committed to preparedness, emergency response, and service to the college community.</p></div><div class="footer-links"><a href="#about">About</a><a href="#members">Our Team</a><a href="#activities">Activities</a><a href="#gallery">Gallery</a><a href="#announcements">Announcements</a><a href="#adminPanel" id="adminLink">Administrator</a></div></div><div class="copyright">© <span id="year"></span> SICC — First Response Team. All rights reserved.</div></div></footer>
+<footer><div class="container"><div class="footer-grid"><div class="footer-brand"><strong>SICC — FIRST RESPONSE TEAM</strong><p>Samal Island City College<br>Committed to preparedness, emergency response, and service to the college community.</p></div><div class="footer-links"><a href="#about">About</a><a href="#members">Our Team</a><a href="#activities">Activities</a><a href="#gallery">Gallery</a><a href="#announcements">Announcements</a><a href="member-portal.html">Member Portal</a><a href="#adminPanel" id="adminLink">Administrator</a></div></div><div class="copyright">© <span id="year"></span> SICC — First Response Team. All rights reserved.</div></div></footer>
 
 <section id="adminPanel"><div class="container">
 <div id="loginView" class="login-card"><div class="eyebrow">Restricted access</div><h2>Administrator sign in</h2><p class="muted">Authorized administrators can manage member profiles, activities, event photographs, and announcements.</p><div class="field"><label>Email address</label><input id="adminEmail" type="email" autocomplete="username"></div><div class="field"><label>Password</label><input id="adminPassword" type="password" autocomplete="current-password"></div><button class="btn" id="loginBtn">Sign in</button><div class="status" id="loginStatus"></div></div>
@@ -119,8 +119,9 @@ $('saveAnnouncementBtn').onclick=async()=>{if(!db)return;const id=$('announcemen
 document.querySelectorAll('.admin-tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.admin-tabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.admin-content').forEach(x=>x.classList.add('hidden'));$(b.dataset.tab).classList.remove('hidden');});
 function showDashboard(user){$('loginView').classList.add('hidden');$('dashboardView').classList.remove('hidden');$('adminIdentity').textContent=user.email||'Authorized administrator';adminLoad();}
 function showLogin(){ $('dashboardView').classList.add('hidden');$('loginView').classList.remove('hidden');}
-$('loginBtn').onclick=async()=>{if(!db){status('loginStatus','Supabase is not connected yet. Add the project URL and public key to index.html.');return;}status('loginStatus','Signing in…');const r=await db.auth.signInWithPassword({email:$('adminEmail').value.trim(),password:$('adminPassword').value});if(r.error){status('loginStatus',r.error.message);return;}const check=await db.from('members').select('id').limit(1);if(check.error){await db.auth.signOut();status('loginStatus','This account is not registered as a SICC-FRT administrator.');return;}showDashboard(r.data.user);};
+async function verifyAdmin(user){const check=await db.rpc('is_sicc_frt_admin');if(check.error||check.data!==true){status('loginStatus','This account is not registered as a SICC-FRT administrator. Use the Member Portal for member access.');await db.auth.signOut();return false;}showDashboard(user);return true;}
+$('loginBtn').onclick=async()=>{if(!db){status('loginStatus','Supabase is not connected yet. Add the project URL and public key to index.html.');return;}status('loginStatus','Signing in…');const r=await db.auth.signInWithPassword({email:$('adminEmail').value.trim(),password:$('adminPassword').value});if(r.error){status('loginStatus',r.error.message);return;}await verifyAdmin(r.data.user);};
 $('logoutBtn').onclick=async()=>{await db.auth.signOut();showLogin();};
-if(db){const {data:{session}}=await db.auth.getSession();if(session)showDashboard(session.user);}
+if(db){const {data:{session}}=await db.auth.getSession();if(session)await verifyAdmin(session.user);}
 </script>
 </body></html>
