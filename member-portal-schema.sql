@@ -143,3 +143,10 @@ grant select, insert on public.member_reports to authenticated;
 grant select, insert on public.payment_submissions to authenticated;
 grant select on public.finance_entries to authenticated;
 grant select on public.members to authenticated;
+
+-- Explicit table/sequence grants for the authenticated portal roles.
+grant select, insert, update, delete on public.member_reports to authenticated;
+grant select, insert, update, delete on public.payment_submissions to authenticated;
+grant select, insert, update, delete on public.finance_entries to authenticated;
+grant select, insert, update, delete on public.treasurers to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
