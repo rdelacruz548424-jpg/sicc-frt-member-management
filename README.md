@@ -3,6 +3,8 @@
 A modern public-facing website for the Samal Island City College — First Response Team (SICC-FRT), with a private administrator dashboard powered by Supabase.
 
 ## Website sections
+- Member Portal with automatic member registration, sign-in/out, personal reports, and payment submissions
+- Administrator report review and treasurer finance dashboard (after running the portal migration)
 - Home and organizational overview
 - Public member directory with approved portraits and positions
 - Activities and event listings
@@ -72,3 +74,30 @@ Images must be JPG, PNG, or WEBP and no larger than 10 MB each.
 - The website includes a generic visual identity until official SICC-FRT logos, member portraits, and event photos are uploaded.
 - Replace the generic Facebook link in the Contact section with the official SICC-FRT page URL when available.
 - Review the public website after publishing to ensure all information and photographs have approval.
+
+## 6. Enable the Member Portal (required)
+1. Open `member-portal-schema.sql` in this repository.
+2. In Supabase **SQL Editor**, run the complete file AFTER the original `schema.sql`.
+3. This adds the member account link, automatic profile-creation trigger, member reports, payment submissions, finance ledger, and treasurer role.
+4. Open the deployed website and select **Member Portal** in the navigation.
+5. Members can create an account using their name, student ID, course/year level, email, and password. A member profile is created automatically. If Supabase email confirmation is enabled, they must confirm their email before signing in.
+6. Members can submit reports and payment claims and view only their own reports and payment information.
+
+### Treasurer access
+An existing administrator can assign the treasurer role by running this SQL with the treasurer's Supabase Authentication User UID:
+```sql
+insert into public.treasurers (user_id)
+values ('PASTE-TREASURER-USER-UUID-HERE');
+```
+Treasurers can review payment claims and record income and expenses in the Member Portal finance section. Administrators can review all member reports. Administrators are also authorized treasurers.
+
+### Financial records and controls
+- Member payment submissions begin as **Pending** and are not treated as verified income until reviewed.
+- Verified payment submissions are added to the finance ledger as income.
+- Treasurers can record other income and expenses.
+- Members can view only their own payment submissions and ledger entries associated with their account.
+- Do not enter bank passwords, card numbers, or other payment credentials. This portal records and tracks payments; it does not process transfers.
+- Keep receipts and supporting documents according to SICC-FRT financial procedures. The optional proof field accepts a URL; it is not a file upload feature.
+
+### Registration and privacy
+Registration is automatic; there is no manual approval queue in this version. Use Supabase Auth email confirmation if you want to require email verification. New accounts create active member profiles automatically, so review your public member directory and obtain consent for public display of identifiable member information.
