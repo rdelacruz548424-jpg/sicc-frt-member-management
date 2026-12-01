@@ -20,6 +20,10 @@ create table if not exists public.site_settings (
   updated_at timestamptz not null default now()
 );
 
+alter table public.site_settings
+  add column if not exists school_logo_url text,
+  add column if not exists pads_logo_url text;
+
 insert into public.site_settings (id) values (1)
 on conflict (id) do nothing;
 
