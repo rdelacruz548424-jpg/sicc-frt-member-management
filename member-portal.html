@@ -67,13 +67,42 @@ async function loadManager(){
 $('saveLedger').onclick=async()=>{const amount=Number($('ledgerAmount').value),category=$('ledgerCategory').value.trim(),description=$('ledgerDescription').value.trim();if(!category||!description||!Number.isFinite(amount)||amount<=0){say('ledgerStatus','Enter a category, description, and valid amount.');return;}const {error}=await db.from('finance_entries').insert({entry_type:$('ledgerType').value,category,description,amount,transaction_date:$('ledgerDate').value||new Date().toISOString().slice(0,10),reference_number:$('ledgerReference').value.trim()||null});say('ledgerStatus',error?error.message:'Financial entry saved.');if(!error){$('ledgerAmount').value='';$('ledgerDescription').value='';$('ledgerReference').value='';await loadManager();}};
 async function enter(user){currentUser=user;$('authPanel').classList.add('hidden');$('portalPanel').classList.remove('hidden');if(await refresh())await loadManager();}
 $('signupBtn').onclick=async()=>{
- const full_name=$('signupName').value.trim(),email=$('signupEmail').value.trim(),password=$('signupPassword').value;
- if(!full_name||!email||password.length<8){say('signupStatus','Enter your name, valid email, and a password of at least 8 characters.');return;}
+ const button=$('signupBtn');
+ const full_name=$('signupName').value.trim();
+ const email=$('signupEmail').value.trim();
+ const password=$('signupPassword').value;
+ if(!full_name||!email||password.length<8){
+  say('signupStatus','Enter your full name, a valid email address, and a password of at least 8 characters.');
+  return;
+ }
+ button.disabled=true;
  say('signupStatus','Creating your account…');
- const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name,student_id:$('signupStudentId').value.trim(),course:$('signupCourse').value.trim(),year_level:$('signupYear').value.trim()}}});
- if(error){say('signupStatus',error.message);return;}
- if(data.session){say('signupStatus','Account created successfully. Opening your member portal…');await enter(data.user);}
- else say('signupStatus','Account created. Check your email for a confirmation link, then return here to sign in.');
+ try{
+  const {data,error}=await db.auth.signUp({
+   email,
+   password,
+   options:{
+    emailRedirectTo:window.location.origin+window.location.pathname,
+    data:{
+     full_name,
+     student_id:$('signupStudentId').value.trim(),
+     course:$('signupCourse').value.trim(),
+     year_level:$('signupYear').value.trim()
+    }
+   }
+  });
+  if(error){say('signupStatus','Account creation failed: '+error.message);return;}
+  if(data.session&&data.user){
+   say('signupStatus','Account created. Opening your member portal…');
+   await enter(data.user);
+  }else{
+   say('signupStatus','Account created. Check your inbox and spam folder for the confirmation link. Confirm your email before signing in.');
+  }
+ }catch(err){
+  say('signupStatus','Could not complete registration. Please check your connection and try again.');
+ }finally{
+  button.disabled=false;
+ }
 };
 $('resendConfirmationBtn').onclick=async()=>{const email=$('signupEmail').value.trim();if(!email){say('signupStatus','Enter the email address you used to register.');return;}say('signupStatus','Requesting a new confirmation email…');const {error}=await db.auth.resend({type:'signup',email,options:{emailRedirectTo:window.location.origin+window.location.pathname}});say('signupStatus',error?'Unable to resend confirmation: '+error.message:'If this account requires confirmation, a new confirmation email has been requested. Check your inbox and spam folder.');};
 $('loginBtn').onclick=async()=>{say('loginStatus','Signing in…');const {data,error}=await db.auth.signInWithPassword({email:$('loginEmail').value.trim(),password:$('loginPassword').value});if(error){say('loginStatus',error.message);return;}await enter(data.user);};
