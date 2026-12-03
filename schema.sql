@@ -108,6 +108,7 @@ create table if not exists public.report_print_settings (
  include_description boolean not null default true,
  updated_at timestamptz not null default now()
 );
+alter table public.report_print_settings add column if not exists template_html text;
 alter table public.report_print_settings enable row level security;
 drop policy if exists "Admins read report print settings" on public.report_print_settings;
 create policy "Admins read report print settings" on public.report_print_settings for select to authenticated using (public.is_sicc_frt_admin());
