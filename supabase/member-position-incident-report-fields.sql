@@ -26,19 +26,26 @@ alter table public.member_reports
   add column if not exists preparer_position text,
   add column if not exists attestation text;
 
--- Keep member-owned position updates scoped to their own row.
--- Review existing members RLS policies before enabling this policy if a similar
--- update policy already exists.
-do $$
+-- A narrowly scoped function lets an authenticated member update only their
+-- own position without granting broad UPDATE access to the members row.
+create or replace function public.set_member_position(new_position text)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
 begin
-  if not exists (
-    select 1 from pg_policies
-    where schemaname='public' and tablename='members'
-      and policyname='Members update own position'
-  ) then
-    create policy "Members update own position"
-      on public.members for update to authenticated
-      using (user_id = auth.uid())
-      with check (user_id = auth.uid());
+  if auth.uid() is null then
+    raise exception 'Authentication required';
   end if;
-end $$;
+  update public.members
+     set position = nullif(trim(new_position), '')
+   where user_id = auth.uid();
+  if not found then
+    raise exception 'Member profile not found';
+  end if;
+end;
+$$;
+
+revoke all on function public.set_member_position(text) from public;
+grant execute on function public.set_member_position(text) to authenticated;
