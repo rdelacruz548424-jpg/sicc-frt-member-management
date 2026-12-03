@@ -93,3 +93,24 @@ create policy "Admins delete SICC FRT media" on storage.objects for delete to au
 
 -- After creating an administrator in Authentication > Users, run separately:
 -- insert into public.admins (user_id) values ('PASTE-USER-UUID-HERE');
+
+create table if not exists public.report_print_settings (
+ id integer primary key default 1 check (id=1),
+ report_heading text not null default 'INCIDENT REPORT SHEET',
+ school_heading text not null default 'SAMAL ISLAND CITY COLLEGE',
+ organization_heading text not null default 'FIRST RESPONSE TEAM (SICC-FRT)',
+ paper_size text not null default 'legal' check (paper_size in ('legal','letter','a4')),
+ font_family text not null default 'Times New Roman',
+ font_size numeric not null default 11 check (font_size between 8 and 18),
+ top_spacing numeric not null default 2 check (top_spacing between 0 and 3),
+ side_margin numeric not null default .5 check (side_margin between .2 and 1.5),
+ line_spacing numeric not null default 1.65 check (line_spacing between 1 and 2.5),
+ include_description boolean not null default true,
+ updated_at timestamptz not null default now()
+);
+alter table public.report_print_settings enable row level security;
+drop policy if exists "Admins read report print settings" on public.report_print_settings;
+create policy "Admins read report print settings" on public.report_print_settings for select to authenticated using (public.is_sicc_frt_admin());
+drop policy if exists "Admins manage report print settings" on public.report_print_settings;
+create policy "Admins manage report print settings" on public.report_print_settings for all to authenticated using (public.is_sicc_frt_admin()) with check (public.is_sicc_frt_admin());
+insert into public.report_print_settings (id) values (1) on conflict (id) do nothing;
