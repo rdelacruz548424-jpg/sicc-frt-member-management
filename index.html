@@ -171,11 +171,11 @@ async function loadAdminReports(){
    '<h2>V. REPORT PREPARED BY</h2>'+pair('Name','prepared_by','Position / Designation','preparer_position')+pair('Date and Time Prepared','created_at','Signature','prepared_signature')+
    '<h2>VI. REVIEW AND ACKNOWLEDGMENT</h2>'+pair('Reviewed by','reviewed_by','Position / Designation','reviewer_position')+pair('Signature','reviewer_signature','Date','review_date')+pair('Noted by: SICC-FRT Adviser / Authorized Coordinator','noted_by','Signature','noted_signature')+
    '<div class="reminder">REMINDER: Record factual and verifiable information. Maintain the confidentiality of all incident records and personal information.</div></section>'+
-   '<section class="sheet"><header><div class="school">'+title+'</div><div class="org">'+reportFormat.organization_heading+'</div><h1>INCIDENT DESCRIPTION SHEET</h1></header>'+
+   (reportFormat.include_description?'<section class="sheet"><header><div class="school">'+title+'</div><div class="org">'+reportFormat.organization_heading+'</div><h1>INCIDENT DESCRIPTION SHEET</h1></header>'+
    pair('Incident Report No.','title','Date of Incident','incident_date')+pair('Name of Affected Person','affected_person','Location','location')+
    '<div class="description">DESCRIPTION OF THE INCIDENT</div><p>Provide a factual and chronological account of the incident, including the circumstances before, during, and after the event. Attach additional sheets if necessary.</p>'+
    '<div>'+e('details').replace(/\n/g,'<br>')+'</div>'+Array.from({length:18},()=>'<div class="narrative"></div>').join('')+
-   '<div class="signgrid"><div class="sign">Prepared by: '+e('prepared_by')+'</div><div class="sign">Signature: __________________________</div><div class="sign">Date and Time: ______________________</div></div></section></body></html>');
+   '<div class="signgrid"><div class="sign">Prepared by: '+e('prepared_by')+'</div><div class="sign">Signature: __________________________</div><div class="sign">Date and Time: ______________________</div></div></section>':'')+'</body></html>');
   w.document.close();w.focus();w.print();
  });
 }
