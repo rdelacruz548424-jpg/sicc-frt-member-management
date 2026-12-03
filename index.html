@@ -137,6 +137,7 @@ $('saveActivityBtn').onclick=async()=>{if(!db)return;const id=$('activityEditId'
 $('saveAnnouncementBtn').onclick=async()=>{if(!db)return;const id=$('announcementEditId').value;const title=$('nTitle').value.trim(),body=$('nBody').value.trim();if(!title||!body){status('announcementStatus','Enter both a title and announcement details.');return;}status('announcementStatus','Saving announcement…');const payload={title,body,announcement_date:$('nDate').value||new Date().toISOString().slice(0,10),published:$('nPublished').checked};const r=id?await db.from('announcements').update(payload).eq('id',id):await db.from('announcements').insert(payload);if(r.error){status('announcementStatus',r.error.message);return;}clearAnnouncement();status('announcementStatus','Announcement saved.');await adminLoad();await loadPublic();};
 document.querySelectorAll('.admin-tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.admin-tabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.admin-content').forEach(x=>x.classList.add('hidden'));$(b.dataset.tab).classList.remove('hidden');if(b.dataset.tab==='memberReportsTab')loadAdminReports();if(b.dataset.tab==='reportFormatTab')loadReportFormat();});
 async function loadAdminReports(){
+ await loadReportFormat();
  const body=$('adminReportsTable'),detail=$('adminReportDetail'),msg=$('adminReportsStatus');
  body.innerHTML='<tr><td colspan="5" style="padding:12px">Loading reports…</td></tr>';detail.classList.add('hidden');msg.textContent='';
  const {data,error}=await db.from('member_reports').select('*').order('created_at',{ascending:false});
@@ -156,12 +157,12 @@ async function loadAdminReports(){
   const line=(label,key)=>'<div class="line"><b>'+label+':</b> '+e(key)+'</div>';
   const pair=(a,ak,b,bk)=>'<div class="pair">'+line(a,ak)+line(b,bk)+'</div>';
   const checks=(key,items)=>'<div class="checks">'+items.map(t=>checked(key,[t.toLowerCase()])+' '+t).join(' &nbsp; ')+'</div>';
-  const title='SAMAL ISLAND CITY COLLEGE';
+  const title=reportFormat.school_heading;
   w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>SICC-FRT Incident Report</title><style>'+
-   '@page{size:legal portrait;margin:0}*{box-sizing:border-box}body{font:11pt "Times New Roman",serif;color:#111;margin:0}'+
-   '.sheet{page-break-after:always;min-height:14in;padding:2in .5in .5in}.sheet:last-child{page-break-after:auto}header{text-align:center;line-height:1.2;margin-bottom:16px}header .school{font-size:13pt;font-weight:bold}header .org{font-size:12pt;font-weight:bold}header h1{font-size:14pt;margin:5px 0 0}h2{font-size:11pt;margin:14px 0 7px;border-bottom:1px solid #222;padding-bottom:3px}'+
+   '@page{size:'+reportFormat.paper_size+' portrait;margin:0}*{box-sizing:border-box}body{font:'+reportFormat.font_size+'pt "'+reportFormat.font_family+'",serif;color:#111;margin:0;line-height:'+reportFormat.line_spacing+'}'+
+   '.sheet{page-break-after:always;min-height:14in;padding:'+reportFormat.top_spacing+'in '+reportFormat.side_margin+'in .5in}.sheet:last-child{page-break-after:auto}header{text-align:center;line-height:1.2;margin-bottom:16px}header .school{font-size:13pt;font-weight:bold}header .org{font-size:12pt;font-weight:bold}header h1{font-size:14pt;margin:5px 0 0}h2{font-size:11pt;margin:14px 0 7px;border-bottom:1px solid #222;padding-bottom:3px}'+
    '.pair{display:grid;grid-template-columns:1fr 1fr;gap:18px}.line{min-height:25px;margin:3px 0;overflow-wrap:anywhere}.checks{margin:5px 0;line-height:1.7}.rule{border-bottom:1px solid #222;min-height:30px;margin:4px 0}.remarks{min-height:45px;border-bottom:1px solid #222}.signgrid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:18px}.sign{margin-top:25px;border-top:1px solid #222;padding-top:4px}.description{margin-top:12px;font-weight:bold}.narrative{border-bottom:1px solid #222;height:25px;margin:0}.reminder{font-size:9pt;margin-top:12px}'+
-   '</style></head><body><section class="sheet"><header><div class="school">'+title+'</div><div class="org">FIRST RESPONSE TEAM (SICC-FRT)</div><h1>INCIDENT REPORT SHEET</h1></header>'+
+   '</style></head><body><section class="sheet"><header><div class="school">'+title+'</div><div class="org">'+reportFormat.organization_heading+'</div><h1>'+reportFormat.report_heading+'</h1></header>'+
    '<h2>I. INCIDENT INFORMATION</h2>'+pair('Incident Report No.','title','Date Reported','date_reported')+pair('Date of Incident','incident_date','Time of Incident','incident_time')+pair('Location','location','Time Reported','time_reported')+
    '<div class="line"><b>Type of Incident:</b> '+e('incident_type')+'</div>'+checks('incident_type',['Medical Emergency / Illness','Injury / Accident','Fire-Related Incident','Disaster / Emergency','Safety / Security Concern','Crowd-Related Incident','Other'])+
    '<h2>II. PERSON/S INVOLVED</h2>'+pair('Name of Affected Person','affected_person','Age','affected_age')+pair('Affiliation','affected_affiliation','Sex','affected_sex')+pair('Contact No.','affected_contact','Other Person/s Involved','other_persons')+
@@ -170,7 +171,7 @@ async function loadAdminReports(){
    '<h2>V. REPORT PREPARED BY</h2>'+pair('Name','prepared_by','Position / Designation','preparer_position')+pair('Date and Time Prepared','created_at','Signature','prepared_signature')+
    '<h2>VI. REVIEW AND ACKNOWLEDGMENT</h2>'+pair('Reviewed by','reviewed_by','Position / Designation','reviewer_position')+pair('Signature','reviewer_signature','Date','review_date')+pair('Noted by: SICC-FRT Adviser / Authorized Coordinator','noted_by','Signature','noted_signature')+
    '<div class="reminder">REMINDER: Record factual and verifiable information. Maintain the confidentiality of all incident records and personal information.</div></section>'+
-   '<section class="sheet"><header><div class="school">'+title+'</div><div class="org">FIRST RESPONSE TEAM (SICC-FRT)</div><h1>INCIDENT DESCRIPTION SHEET</h1></header>'+
+   '<section class="sheet"><header><div class="school">'+title+'</div><div class="org">'+reportFormat.organization_heading+'</div><h1>INCIDENT DESCRIPTION SHEET</h1></header>'+
    pair('Incident Report No.','title','Date of Incident','incident_date')+pair('Name of Affected Person','affected_person','Location','location')+
    '<div class="description">DESCRIPTION OF THE INCIDENT</div><p>Provide a factual and chronological account of the incident, including the circumstances before, during, and after the event. Attach additional sheets if necessary.</p>'+
    '<div>'+e('details').replace(/\n/g,'<br>')+'</div>'+Array.from({length:18},()=>'<div class="narrative"></div>').join('')+
