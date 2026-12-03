@@ -143,7 +143,7 @@ async function loadAdminReports(){
  body.querySelectorAll('[data-print-report]').forEach(b=>b.onclick=()=>{
   const x=data.find(r=>String(r.id)===b.dataset.printReport);if(!x)return;
   const w=window.open('','_blank');if(!w){msg.textContent='Please allow pop-ups to print the report.';return;}
-  const v=key=>{const z=x[key];if(z===null||z===undefined||z==='')return '';if(key==='created_at'){const d=new Date(z);return Number.isNaN(d.getTime())?'':d.toLocaleString('en-PH',{timeZone:'Asia/Manila',year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true});}if(['incident_time','time_reported','response_time'].includes(key)){const m=String(z).match(/^(\\d{1,2}):(\\d{2})(?::\\d{2})?/);if(m){let h=Number(m[1]);const ap=h>=12?'PM':'AM';h=h%12||12;return String(h).padStart(2,'0')+':'+m[2]+' '+ap;}}return String(z);};
+  const v=key=>{const z=x[key];if(z===null||z===undefined||z==='')return '';if(key==='created_at'){const d=new Date(z);return Number.isNaN(d.getTime())?'':d.toLocaleString('en-PH',{timeZone:'Asia/Manila',year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true});}if(['incident_time','time_reported','response_time'].includes(key)){const m=String(z).match(/^(\d{1,2}):(\d{2})(?::\d{2})?/);if(m){let h=Number(m[1]);const ap=h>=12?'PM':'AM';h=h%12||12;return String(h).padStart(2,'0')+':'+m[2]+' '+ap;}}return String(z);};
   const e=key=>esc(v(key));
   const checked=(key,terms)=>terms.some(t=>v(key).toLowerCase().includes(t))?'☒':'☐';
   const line=(label,key)=>'<div class="line"><b>'+label+':</b> '+e(key)+'</div>';
