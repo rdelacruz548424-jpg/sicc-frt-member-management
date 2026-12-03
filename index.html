@@ -140,7 +140,30 @@ async function loadAdminReports(){
  const reportValue=v=>v===null||v===undefined||v===''?'—':String(v);
  const show=x=>{detail.innerHTML='<h3>Submitted incident report</h3><p><strong>Submission status:</strong> '+esc(x.status||'Submitted')+' &nbsp; <strong>Submitted:</strong> '+esc(x.created_at?new Date(x.created_at).toLocaleString('en-PH'):'—')+'</p><table style="width:100%;border-collapse:collapse">'+reportFields.map(([label,key])=>'<tr><th style="text-align:left;vertical-align:top;padding:8px;border-bottom:1px solid var(--line);width:30%">'+esc(label)+'</th><td style="white-space:pre-wrap;padding:8px;border-bottom:1px solid var(--line)">'+esc(reportValue(x[key]))+'</td></tr>').join('')+'</table>';detail.classList.remove('hidden');};
  body.querySelectorAll('[data-view-report]').forEach(b=>b.onclick=()=>{const x=data.find(r=>String(r.id)===b.dataset.viewReport);if(x)show(x);});
- body.querySelectorAll('[data-print-report]').forEach(b=>b.onclick=()=>{const x=data.find(r=>String(r.id)===b.dataset.printReport);if(!x)return;const w=window.open('','_blank');if(!w){msg.textContent='Please allow pop-ups to print the report.';return;}const rows=reportFields.map(([label,key])=>'<tr><th>'+esc(label)+'</th><td>'+esc(reportValue(x[key]))+'</td></tr>').join('');w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Member Incident Report</title><style>body{font:13px Arial,sans-serif;margin:28px;color:#111}h1{font-size:20px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #777;padding:7px;text-align:left;vertical-align:top}th{width:28%;background:#f2f2f2}td{white-space:pre-wrap}@media print{body{margin:15mm}}</style></head><body><h1>SICC — First Response Team</h1><h2>Member Incident Report</h2><p><b>Submission status:</b> '+esc(x.status||'Submitted')+' &nbsp; <b>Submitted:</b> '+esc(x.created_at?new Date(x.created_at).toLocaleString('en-PH'):'—')+'</p><table>'+rows+'</table></body></html>');w.onload=()=>w.print();w.document.close();});
+ body.querySelectorAll('[data-print-report]').forEach(b=>b.onclick=()=>{
+  const x=data.find(r=>String(r.id)===b.dataset.printReport);if(!x)return;
+  const w=window.open('','_blank');if(!w){msg.textContent='Please allow pop-ups to print the report.';return;}
+  const val=key=>esc(reportValue(x[key]));
+  const fieldRows=reportFields.filter(([label,key])=>key!=='details').map(([label,key])=>
+    '<tr><th>'+esc(label)+'</th><td class="'+(key==='responding_personnel'?'responders':'')+'">'+val(key)+'</td></tr>'
+  ).join('');
+  const description=val('details');
+  w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>SICC-FRT Incident Report</title><style>'+
+    '@page{size:legal portrait;margin:0.55in}*{box-sizing:border-box}body{font:12pt "Times New Roman",serif;color:#111;margin:0}'+
+    '.sheet{min-height:12.9in;position:relative}.sheet+.sheet{page-break-before:always;padding-top:0.1in}'+
+    'h1,h2{text-align:center;margin:0 0 6px}h1{font-size:16pt}h2{font-size:14pt;margin-bottom:14px}'+
+    '.meta{margin:8px 0 12px;font-size:11pt}table{width:100%;border-collapse:collapse;table-layout:fixed}'+
+    'th,td{border:1px solid #333;padding:6px 7px;text-align:left;vertical-align:top;white-space:pre-wrap;overflow-wrap:anywhere}'+
+    'th{width:29%;font-weight:bold}td{min-height:25px}.responders{height:1.05in}.signatures{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:22px}'+
+    '.sig{border-top:1px solid #222;padding-top:5px;margin-top:28px}.description-box{border:1px solid #333;min-height:10.8in;padding:12px;white-space:pre-wrap;line-height:1.5}'+
+    '@media print{.sheet{min-height:initial;height:12.9in}}'+
+    '</style></head><body><section class="sheet"><h1>SICC — FIRST RESPONSE TEAM</h1><h2>INCIDENT REPORT</h2>'+
+    '<div class="meta"><b>Report status:</b> '+val('status')+' &nbsp;&nbsp; <b>Date submitted:</b> '+esc(x.created_at?new Date(x.created_at).toLocaleString('en-PH'):'—')+'</div>'+
+    '<table>'+fieldRows+'</table><div class="signatures"><div><div class="sig">Prepared by / Signature</div></div><div><div class="sig">Received by / Signature</div></div></div></section>'+
+    '<section class="sheet"><h1>SICC — FIRST RESPONSE TEAM</h1><h2>INCIDENT DESCRIPTION</h2><div class="meta"><b>Report title:</b> '+val('title')+' &nbsp;&nbsp; <b>Incident date:</b> '+val('incident_date')+'</div>'+
+    '<div class="description-box">'+description+'</div></section></body></html>');
+  w.onload=()=>w.print();w.document.close();
+ });
 }
 function showDashboard(user){$('loginView').classList.add('hidden');$('dashboardView').classList.remove('hidden');$('adminIdentity').textContent=user.email||'Authorized administrator';adminLoad();loadBranding().then(fillCustomizationForm);}
 function showLogin(){ $('dashboardView').classList.add('hidden');$('loginView').classList.remove('hidden');}
