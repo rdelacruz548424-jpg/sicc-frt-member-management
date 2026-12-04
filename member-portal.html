@@ -56,6 +56,8 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const SUPABASE_URL='https://vvtkkvhcevzxibvedhdr.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_kY4N6Zyeb56m3kX6VcBnpQ_Y1eG3SpH';
 const db=createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+ const MEMBER_PORTAL_URL =
+'https://siccfirstresponseteam.github.io/member-portal.html';
 const $=id=>document.getElementById(id), esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const say=(id,msg)=>$(id).textContent=msg;
 const money=v=>'₱'+Number(v||0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
