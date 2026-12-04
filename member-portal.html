@@ -163,13 +163,10 @@ $('resendConfirmationBtn').onclick = async () => {
       }
     });
 
-    console.log('RESEND RESPONSE:', { data, error });
-
-    if (error) {
-      say('signupStatus', 'Unable to resend: ' + error.message);
-      btn.disabled = false;
-      return;
-    }
+    console.log(
+  'RESEND RESPONSE:',
+  JSON.stringify({ data, error }, null, 2)
+);
 
     say(
       'signupStatus',
