@@ -136,7 +136,48 @@ $('signupBtn').onclick=async()=>{
   button.disabled=false;
  }
 };
-$('resendConfirmationBtn').onclick=async()=>{const email=$('signupEmail').value.trim();if(!email){say('signupStatus','Enter the email address you used to register.');return;}say('signupStatus','Requesting a new confirmation email…');const {error}=await db.auth.resend({type:'signup',email,options:{emailRedirectTo:window.location.origin+window.location.pathname}});say('signupStatus',error?'Unable to resend confirmation: '+error.message:'If this account requires confirmation, a new confirmation email has been requested. Check your inbox and spam folder.');};
+$('resendConfirmationBtn').onclick = async () => {
+  const email = $('signupEmail').value.trim();
+
+  if (!email) {
+    say('signupStatus', 'Enter the email address you used to register.');
+    return;
+  }
+
+  const btn = $('resendConfirmationBtn');
+
+  btn.disabled = true;
+  say('signupStatus', 'Requesting a new confirmation email…');
+
+  try {
+    const { data, error } = await db.auth.resend({
+      type: 'signup',
+      email,
+      options: {
+        emailRedirectTo: window.location.origin + window.location.pathname
+      }
+    });
+
+    if (error) {
+      say('signupStatus', 'Unable to resend confirmation: ' + error.message);
+      btn.disabled = false;
+      return;
+    }
+
+    say(
+      'signupStatus',
+      'A confirmation email has been requested. Check your inbox and spam folder.'
+    );
+
+    setTimeout(() => {
+      btn.disabled = false;
+    }, 60000);
+
+  } catch (err) {
+    say('signupStatus', 'An unexpected error occurred: ' + err.message);
+    btn.disabled = false;
+  }
+};
 $('loginBtn').onclick=async()=>{say('loginStatus','Signing in…');const {data,error}=await db.auth.signInWithPassword({email:$('loginEmail').value.trim(),password:$('loginPassword').value});if(error){say('loginStatus',error.message);return;}await enter(data.user);};
 $('logoutBtn').onclick=async()=>{await db.auth.signOut();currentUser=null;$('portalPanel').classList.add('hidden');$('authPanel').classList.remove('hidden');};
 $('savePosition').onclick=async()=>{const position=$('memberPosition').value.trim();const {error}=await db.rpc('set_member_position',{new_position:position||null});say('positionStatus',error?'Could not save position: '+error.message:'Position saved.');if(!error)await refresh();};
