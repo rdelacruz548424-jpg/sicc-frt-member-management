@@ -137,6 +137,8 @@ $('signupBtn').onclick=async()=>{
  }
 };
 $('resendConfirmationBtn').onclick = async () => {
+  console.log('RESEND BUTTON CLICKED');
+
   const email = $('signupEmail').value.trim();
 
   if (!email) {
@@ -150,23 +152,28 @@ $('resendConfirmationBtn').onclick = async () => {
   say('signupStatus', 'Requesting a new confirmation email…');
 
   try {
+    console.log('Sending resend request for:', email);
+
     const { data, error } = await db.auth.resend({
       type: 'signup',
       email,
       options: {
-        emailRedirectTo: window.location.origin + window.location.pathname
+        emailRedirectTo:
+          window.location.origin + window.location.pathname
       }
     });
 
+    console.log('RESEND RESPONSE:', { data, error });
+
     if (error) {
-      say('signupStatus', 'Unable to resend confirmation: ' + error.message);
+      say('signupStatus', 'Unable to resend: ' + error.message);
       btn.disabled = false;
       return;
     }
 
     say(
       'signupStatus',
-      'A confirmation email has been requested. Check your inbox and spam folder.'
+      'Confirmation email request submitted. Check your inbox and spam folder.'
     );
 
     setTimeout(() => {
@@ -174,7 +181,8 @@ $('resendConfirmationBtn').onclick = async () => {
     }, 60000);
 
   } catch (err) {
-    say('signupStatus', 'An unexpected error occurred: ' + err.message);
+    console.error('RESEND ERROR:', err);
+    say('signupStatus', 'Unexpected error: ' + err.message);
     btn.disabled = false;
   }
 };
