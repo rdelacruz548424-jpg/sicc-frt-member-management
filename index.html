@@ -518,6 +518,7 @@ footer{background:#122740;color:#d8e1eb;padding:42px 0 20px}.footer-grid{display
             <th style="text-align:left;padding:10px;border-bottom:1px solid var(--line)">PM Time In</th>
             <th style="text-align:left;padding:10px;border-bottom:1px solid var(--line)">PM Time Out</th>
             <th style="text-align:left;padding:10px;border-bottom:1px solid var(--line)">Proof Photo</th>
+            <th style="text-align:left;padding:10px;border-bottom:1px solid var(--line)">Actions</th>
           </tr>
         </thead>
         <tbody id="adminDutyAttendanceTable">
@@ -687,11 +688,87 @@ async function loadAdminReports(){
  const {data,error}=await db.from('member_reports').select('*').order('created_at',{ascending:false});
  if(error){body.innerHTML='<tr><td colspan="5" style="padding:12px">Could not load reports: '+esc(error.message)+'</td></tr>';return;}
  if(!data||!data.length){body.innerHTML='<tr><td colspan="5" style="padding:12px">No reports submitted yet.</td></tr>';return;}
- body.innerHTML=data.map(x=>'<tr><td style="padding:10px;border-bottom:1px solid var(--line)">'+esc(x.created_at?new Date(x.created_at).toLocaleString('en-PH'):'—')+'</td><td style="padding:10px;border-bottom:1px solid var(--line)">'+esc(x.title||'Untitled')+'</td><td style="padding:10px;border-bottom:1px solid var(--line)">'+esc(x.report_type||'—')+'</td><td style="padding:10px;border-bottom:1px solid var(--line)">'+esc(x.status||'Submitted')+'</td><td style="padding:10px;border-bottom:1px solid var(--line)"><button class="btn ghost small" data-view-report="'+esc(x.id)+'">View</button> <button class="btn ghost small" data-print-report="'+esc(x.id)+'">Print</button></td></tr>').join('');
+ body.innerHTML=data.map(x=>'<tr><td style="padding:10px;border-bottom:1px solid var(--line)">'+esc(x.created_at?new Date(x.created_at).toLocaleString('en-PH'):'—')+'</td><td style="padding:10px;border-bottom:1px solid var(--line)">'+esc(x.title||'Untitled')+'</td><td style="padding:10px;border-bottom:1px solid var(--line)">'+esc(x.report_type||'—')+'</td><td style="padding:10px;border-bottom:1px solid var(--line)">'+esc(x.status||'Submitted')+'</td><td style="padding:10px;border-bottom:1px solid var(--line)"><button class="btn ghost small" data-view-report="'+esc(x.id)+'">View</button>
+<button class="btn ghost small" data-print-report="'+esc(x.id)+'">Print</button>
+<button class="btn ghost small" data-edit-report="'+esc(x.id)+'">Edit</button>
+<button class="btn ghost small" data-delete-report="'+esc(x.id)+'">Delete</button></td></tr>').join('');
  const reportFields=[['Report title','title'],['Report category','report_type'],['Incident date','incident_date'],['Incident time','incident_time'],['Location','location'],['Urgency','urgency'],['Date reported','date_reported'],['Time reported','time_reported'],['Response time','response_time'],['Incident type','incident_type'],['Affected person','affected_person'],['Affected person age','affected_age'],['Affected person sex','affected_sex'],['Affiliation','affected_affiliation'],['Contact number','affected_contact'],['Other persons involved','other_persons'],['Responding personnel','responding_personnel'],['First aid provided','first_aid_provided'],['Other actions taken','other_actions'],['Disposition','disposition'],['Witness 1','witness_one'],['Witness 2','witness_two'],['Supporting evidence','supporting_evidence'],['Prepared by','prepared_by'],['Preparer position','preparer_position'],['Details / additional narrative','details']];
  const reportValue=v=>v===null||v===undefined||v===''?'—':String(v);
  const show=x=>{detail.innerHTML='<h3>Submitted incident report</h3><p><strong>Submission status:</strong> '+esc(x.status||'Submitted')+' &nbsp; <strong>Submitted:</strong> '+esc(x.created_at?new Date(x.created_at).toLocaleString('en-PH'):'—')+'</p><table style="width:100%;border-collapse:collapse">'+reportFields.map(([label,key])=>'<tr><th style="text-align:left;vertical-align:top;padding:8px;border-bottom:1px solid var(--line);width:30%">'+esc(label)+'</th><td style="white-space:pre-wrap;padding:8px;border-bottom:1px solid var(--line)">'+esc(reportValue(x[key]))+'</td></tr>').join('')+'</table>';detail.classList.remove('hidden');};
  body.querySelectorAll('[data-view-report]').forEach(b=>b.onclick=()=>{const x=data.find(r=>String(r.id)===b.dataset.viewReport);if(x)show(x);});
+  // Edit member report
+body.querySelectorAll('[data-edit-report]').forEach(button => {
+  button.onclick = async () => {
+    const report = data.find(
+      item => String(item.id) === button.dataset.editReport
+    );
+    if (!report) return;
+
+    const title = prompt('Report title:', report.title || '');
+    if (title === null) return;
+
+    const reportType = prompt('Report category:', report.report_type || '');
+    if (reportType === null) return;
+
+    const reportStatus = prompt(
+      'Report status:',
+      report.status || 'Submitted'
+    );
+    if (reportStatus === null) return;
+
+    const details = prompt(
+      'Incident description / details:',
+      report.details || ''
+    );
+    if (details === null) return;
+
+    const { error } = await db
+      .from('member_reports')
+      .update({
+        title: title.trim(),
+        report_type: reportType.trim(),
+        status: reportStatus.trim(),
+        details: details.trim()
+      })
+      .eq('id', report.id);
+
+    if (error) {
+      alert('Unable to update report: ' + error.message);
+      return;
+    }
+
+    alert('Member report updated successfully.');
+    await loadAdminReports();
+  };
+});
+
+// Delete member report
+body.querySelectorAll('[data-delete-report]').forEach(button => {
+  button.onclick = async () => {
+    const report = data.find(
+      item => String(item.id) === button.dataset.deleteReport
+    );
+    if (!report) return;
+
+    if (!confirm(
+      'Permanently delete this incident report? This action cannot be undone.'
+    )) return;
+
+    const { error } = await db
+      .from('member_reports')
+      .delete()
+      .eq('id', report.id);
+
+    if (error) {
+      alert('Unable to delete report: ' + error.message);
+      return;
+    }
+
+    $('adminReportDetail').classList.add('hidden');
+    alert('Member report deleted successfully.');
+    await loadAdminReports();
+  };
+});
  body.querySelectorAll('[data-print-report]').forEach(b=>b.onclick=()=>{
   const x=data.find(r=>String(r.id)===b.dataset.printReport);if(!x)return;
   const w=window.open('','_blank');if(!w){msg.textContent='Please allow pop-ups to print the report.';return;}
@@ -911,8 +988,77 @@ async function loadAdminDutyAttendance() {
         proofCell.textContent = 'No photo submitted';
       }
 
-      row.appendChild(proofCell);
-      table.appendChild(row);
+     row.appendChild(proofCell);
+
+// Administrator actions
+const actionsCell = document.createElement('td');
+actionsCell.style.cssText =
+  'padding:10px;border-bottom:1px solid var(--line);white-space:nowrap';
+
+const editButton = document.createElement('button');
+editButton.className = 'btn ghost small';
+editButton.textContent = 'Edit';
+
+editButton.onclick = async () => {
+  const dutyDate = prompt('Duty date (YYYY-MM-DD):', record.duty_date);
+  if (dutyDate === null) return;
+
+  const amIn = prompt('AM Time In (HH:MM:SS):', record.am_time_in || '');
+  if (amIn === null) return;
+
+  const amOut = prompt('AM Time Out (HH:MM:SS):', record.am_time_out || '');
+  if (amOut === null) return;
+
+  const pmIn = prompt('PM Time In (HH:MM:SS):', record.pm_time_in || '');
+  if (pmIn === null) return;
+
+  const pmOut = prompt('PM Time Out (HH:MM:SS):', record.pm_time_out || '');
+  if (pmOut === null) return;
+
+  const { error } = await db
+    .from('duty_attendance')
+    .update({
+      duty_date: dutyDate,
+      am_time_in: amIn || null,
+      am_time_out: amOut || null,
+      pm_time_in: pmIn || null,
+      pm_time_out: pmOut || null
+    })
+    .eq('id', record.id);
+
+  if (error) {
+    alert('Unable to update record: ' + error.message);
+    return;
+  }
+
+  alert('Duty attendance updated successfully.');
+  await loadAdminDutyAttendance();
+};
+
+const deleteButton = document.createElement('button');
+deleteButton.className = 'btn ghost small';
+deleteButton.textContent = 'Delete';
+
+deleteButton.onclick = async () => {
+  if (!confirm('Are you sure you want to permanently delete this duty attendance record?')) return;
+
+  const { error } = await db
+    .from('duty_attendance')
+    .delete()
+    .eq('id', record.id);
+
+  if (error) {
+    alert('Unable to delete record: ' + error.message);
+    return;
+  }
+
+  alert('Duty attendance deleted successfully.');
+  await loadAdminDutyAttendance();
+};
+
+actionsCell.append(editButton, deleteButton);
+row.appendChild(actionsCell);
+table.appendChild(row);
     }
 
     status.textContent =
