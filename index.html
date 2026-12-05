@@ -517,7 +517,65 @@ footer{background:#122740;color:#d8e1eb;padding:42px 0 20px}.footer-grid{display
   <input id="mName" maxlength="120" required>
 </div><div class="field"><label>Position / designation</label><input id="mPosition" maxlength="100"></div><div class="field"><label>Trainings undergone (one per line)</label><textarea id="mTrainings" maxlength="5000" placeholder="Basic Life Support&#10;Standard First Aid"></textarea></div><div class="field"><label>Member ID (private)</label><input id="mCode" maxlength="40"></div><div class="field"><label>Contact number (private)</label><input id="mContact" maxlength="40"></div><div class="field"><label>Email address (private)</label><input id="mEmail" type="email" maxlength="160"></div><div class="field"><label>Portrait (JPG, PNG, WEBP; max 10 MB)</label><input id="mPhoto" type="file" accept="image/jpeg,image/png,image/webp"></div><label class="checkline"><input id="mActive" type="checkbox" checked> Show as active member on public website</label><div class="admin-row-actions"><button class="btn" id="saveMemberBtn">Save member</button><button class="btn ghost" id="clearMemberBtn">Clear</button></div><div class="status" id="memberStatus"></div></div><div class="admin-box"><h3>Member records</h3><p class="muted">Private contact fields are visible only to authorized administrators.</p><div id="adminMemberList" class="admin-list">Loading…</div></div></div></div>
 <div id="activitiesTab" class="admin-content hidden"><div class="admin-grid"><div class="admin-box"><h3 id="activityFormTitle">Add activity</h3><input type="hidden" id="activityEditId"><div class="field"><label>Activity title *</label><input id="aTitle" maxlength="160"></div><div class="field"><label>Category</label><input id="aCategory" placeholder="Training, Event Response, Simulation…"></div><div class="field"><label>Date</label><input id="aDate" type="date"></div><div class="field"><label>Location</label><input id="aLocation" maxlength="160"></div><div class="field"><label>Description</label><textarea id="aDescription" maxlength="3000"></textarea></div><div class="field"><label>Cover photograph</label><input id="aCover" type="file" accept="image/jpeg,image/png,image/webp"></div><div class="field"><label>Additional event photographs (select multiple)</label><input id="aPhotos" type="file" accept="image/jpeg,image/png,image/webp" multiple></div><label class="checkline"><input id="aPublished" type="checkbox"> Publish this activity on the website</label><button class="btn" id="saveActivityBtn">Save activity</button><button class="btn ghost" id="clearActivityBtn">Clear</button><div class="status" id="activityStatus"></div></div><div class="admin-box"><h3>Activity records</h3><div id="adminActivityList" class="admin-list">Loading…</div></div></div></div>
-<div id="announcementsTab" class="admin-content hidden"><div class="admin-grid"><div class="admin-box"><h3 id="announcementFormTitle">Add announcement</h3><input type="hidden" id="announcementEditId"><div class="field"><label>Title *</label><input id="nTitle" maxlength="160"></div><div class="field"><label>Announcement date</label><input id="nDate" type="date"></div><div class="field"><label>Details *</label><textarea id="nBody" maxlength="5000"></textarea></div><label class="checkline"><input id="nPublished" type="checkbox"> Publish this announcement</label><button class="btn" id="saveAnnouncementBtn">Save announcement</button><button class="btn ghost" id="clearAnnouncementBtn">Clear</button><div class="status" id="announcementStatus"></div></div><div class="admin-box"><h3>Announcement records</h3><div id="adminAnnouncementList" class="admin-list">Loading…</div></div></div></div>
+<div id="galleryManagementTab" class="admin-content hidden">
+  <div class="admin-grid">
+
+    <div class="admin-box">
+      <h3 id="galleryFolderFormTitle">Create gallery folder</h3>
+
+      <input type="hidden" id="galleryFolderEditId">
+
+      <div class="field">
+        <label>Folder name *</label>
+        <input id="galleryFolderTitle" maxlength="160" placeholder="e.g. AGRARIA 2026">
+      </div>
+
+      <label class="checkline">
+        <input id="galleryFolderPublished" type="checkbox" checked>
+        Publish this folder on the website
+      </label>
+
+      <button class="btn" id="saveGalleryFolderBtn">Save folder</button>
+      <button class="btn ghost" id="clearGalleryFolderBtn">Clear</button>
+
+      <div class="status" id="galleryFolderStatus"></div>
+
+      <h3 style="margin-top:24px">Gallery folders</h3>
+      <div id="adminGalleryFolderList" class="admin-list">Loading…</div>
+    </div>
+
+    <div class="admin-box">
+      <h3>Upload photographs</h3>
+
+      <div class="field">
+        <label>Select gallery folder *</label>
+        <select id="galleryPhotoFolder">
+          <option value="">Select a folder</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Photographs (JPG, PNG, WEBP)</label>
+        <input id="galleryPhotoFiles" type="file"
+          accept="image/jpeg,image/png,image/webp" multiple>
+      </div>
+
+      <div class="field">
+        <label>Caption (optional)</label>
+        <input id="galleryPhotoCaption" maxlength="200">
+      </div>
+
+      <button class="btn" id="uploadGalleryPhotosBtn">Upload photographs</button>
+      <div class="status" id="galleryPhotoStatus"></div>
+
+      <h3 style="margin-top:24px">Uploaded photographs</h3>
+      <div id="adminGalleryPhotoList" class="admin-list">
+        Select a folder to view its photographs.
+      </div>
+    </div>
+
+  </div>
+</div><div id="announcementsTab" class="admin-content hidden"><div class="admin-grid"><div class="admin-box"><h3 id="announcementFormTitle">Add announcement</h3><input type="hidden" id="announcementEditId"><div class="field"><label>Title *</label><input id="nTitle" maxlength="160"></div><div class="field"><label>Announcement date</label><input id="nDate" type="date"></div><div class="field"><label>Details *</label><textarea id="nBody" maxlength="5000"></textarea></div><label class="checkline"><input id="nPublished" type="checkbox"> Publish this announcement</label><button class="btn" id="saveAnnouncementBtn">Save announcement</button><button class="btn ghost" id="clearAnnouncementBtn">Clear</button><div class="status" id="announcementStatus"></div></div><div class="admin-box"><h3>Announcement records</h3><div id="adminAnnouncementList" class="admin-list">Loading…</div></div></div></div>
 <div id="memberReportsTab" class="admin-content hidden"><div class="admin-box"><h3>Members\u2019 Incident Reports</h3><p class="muted">Reports submitted through the Member Portal.</p><div id="adminReportsStatus" class="status"></div><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:760px"><thead><tr><th style="text-align:left;padding:10px;border-bottom:1px solid var(--line)">Submitted</th><th style="text-align:left;padding:10px;border-bottom:1px solid var(--line)">Report title</th><th style="text-align:left;padding:10px;border-bottom:1px solid var(--line)">Category</th><th style="text-align:left;padding:10px;border-bottom:1px solid var(--line)">Status</th><th style="text-align:left;padding:10px;border-bottom:1px solid var(--line)">Actions</th></tr></thead><tbody id="adminReportsTable"><tr><td colspan="5" style="padding:12px">Loading reports…</td></tr></tbody></table></div><div id="adminReportDetail" class="admin-box hidden" style="margin-top:16px"></div></div></div><div id="dutyAttendanceTab" class="admin-content hidden">
   <div class="admin-box">
     <h3>Members' Duty Attendance</h3>
