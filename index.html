@@ -585,42 +585,48 @@ async function loadPublic(){
   db.from('activities').select('id,title,category,event_date,location,description,cover_image_url').eq('published',true).order('event_date',{ascending:false}),
   db.from('announcements').select('id,title,body,announcement_date').eq('published',true).order('announcement_date',{ascending:false})
  ]);
-const officerOrder = [
-  'president',
-  'vice president',
-  'executive vice president',
-  'secretary',
-  'assistant secretary',
-  'treasurer',
-  'assistant treasurer',
-  'auditor',
-  'public information officer',
-  'pio',
-  'protocol officer',
-  'sergeant-at-arms',
-  'sergeant at arms'
-];
+const getOfficerRank = (position) => {
+  const p = (position || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+
+  // Executive order
+  if (p.includes('executive vice president')) return 2;
+  if (p.includes('vice president')) return 1;
+  if (/\bpresident\b/.test(p)) return 0;
+
+  // Other officers
+  if (p.includes('assistant secretary')) return 11;
+  if (p.includes('secretary')) return 10;
+
+  if (p.includes('assistant treasurer')) return 21;
+  if (p.includes('treasurer')) return 20;
+
+  if (p.includes('auditor')) return 30;
+
+  if (p.includes('public information') || p === 'pio') return 40;
+
+  if (p.includes('protocol')) return 50;
+
+  if (p.includes('sergeant')) return 60;
+
+  if (p.includes('chairperson') ||
+      p.includes('chairman') ||
+      p.includes('chairwoman')) return 70;
+
+  if (p.includes('coordinator')) return 80;
+
+  return 90;
+};
 
 const officers = (m.data || [])
-  .filter(x => /president|secretary|treasurer|auditor|pio|public information|protocol|sergeant|officer|chairperson|chairman|chairwoman|coordinator/i.test(x.position || ''))
-  .sort((a, b) => {
-    const getOrder = position => {
-      const p = (position || '').toLowerCase().trim();
-
-      if (p === 'president') return 0;
-      if (p.includes('vice president')) return 1;
-
-      const index = officerOrder.findIndex(
-        role => role !== 'president' &&
-                role !== 'vice president' &&
-                p.includes(role)
-      );
-
-      return index === -1 ? 99 : index + 2;
-    };
-
-    return getOrder(a.position) - getOrder(b.position);
-  });
+  .filter(x =>
+    /president|secretary|treasurer|auditor|pio|public information|protocol|sergeant|officer|chairperson|chairman|chairwoman|coordinator/i.test(x.position || '')
+  )
+  .sort((a, b) =>
+    getOfficerRank(a.position) - getOfficerRank(b.position)
+  );
  const members=(m.data||[]).filter(x=>!officers.includes(x));
  const memberCard=x=>'<article class="member-card"><button type="button" class="member-profile-trigger" data-profile-member="'+esc(x.id)+'" aria-label="View profile and trainings of '+esc(x.full_name)+'">'+(x.profile_photo_url?'<img class="avatar" src="'+esc(x.profile_photo_url)+'" alt="'+esc(x.full_name)+'" loading="lazy" decoding="async">':'<div class="avatar avatar-placeholder">'+esc(initials(x.full_name))+'</div>')+'</button><h3>'+esc(x.full_name)+'</h3><div class="member-role">'+esc(x.position||'SICC-FRT Member')+'</div></article>';
  if(m.error){$('officerGrid').innerHTML=empty('Member profiles could not be loaded. Check the Supabase setup.');$('memberGrid').innerHTML=empty('Member profiles could not be loaded. Check the Supabase setup.');}
