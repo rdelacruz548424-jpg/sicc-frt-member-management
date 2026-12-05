@@ -755,32 +755,21 @@ const getOfficerRank = (position) => {
     .replace(/[^a-z0-9]+/g, ' ')
     .trim();
 
-  // Executive order
-   // Other officers
-  if (p.includes('secretary') && !p.includes('assistant')) return 10;
-  if (p.includes('assistant secretary')) return 11;
+  // Required officer sequence
+  if (/\bpresident\b/.test(p) && !p.includes('vice')) return 0;
+  if (p.includes('vice president')) return 1;
 
-  if (p.includes('treasurer') && !p.includes('assistant')) return 20;
-  if (p.includes('assistant treasurer')) return 21;
+  if (p.includes('assistant secretary')) return 3;
+  if (p.includes('secretary')) return 2;
 
-  if (p.includes('auditor')) return 30;
+  if (p.includes('assistant treasurer')) return 5;
+  if (p.includes('treasurer')) return 4;
 
-  if (p.includes('public information') || p === 'pio') return 40;
-  if (p.includes('public relations') || p === 'pro') return 45;
-
-  if (p.includes('protocol')) return 50;
-
-  if (p.includes('sergeant')) return 60;
-
-  if (p.includes('chairperson') ||
-      p.includes('chairman') ||
-      p.includes('chairwoman')) return 70;
-
-  if (p.includes('coordinator')) return 80;
+  if (p.includes('public information') || p === 'pio') return 6;
+  if (p.includes('public relations') || p === 'pro') return 7;
 
   return 90;
 };
-
 const officers = (m.data || [])
   .filter(x =>
    /president|secretary|treasurer|auditor|pio|public information|public relations|\bpro\b|protocol|sergeant|officer|chairperson|chairman|chairwoman|coordinator/i.test(x.position || '')
