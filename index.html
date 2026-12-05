@@ -638,6 +638,7 @@ const getOfficerRank = (position) => {
   if (p.includes('auditor')) return 30;
 
   if (p.includes('public information') || p === 'pio') return 40;
+  if (p.includes('public relations') || p === 'pro') return 45;
 
   if (p.includes('protocol')) return 50;
 
@@ -654,7 +655,7 @@ const getOfficerRank = (position) => {
 
 const officers = (m.data || [])
   .filter(x =>
-    /president|secretary|treasurer|auditor|pio|public information|protocol|sergeant|officer|chairperson|chairman|chairwoman|coordinator/i.test(x.position || '')
+   /president|secretary|treasurer|auditor|pio|public information|public relations|\bpro\b|protocol|sergeant|officer|chairperson|chairman|chairwoman|coordinator/i.test(x.position || '')
   )
   .sort((a, b) =>
     getOfficerRank(a.position) - getOfficerRank(b.position)
