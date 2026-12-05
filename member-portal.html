@@ -190,7 +190,16 @@ async function enter(user) {
 }
   $('signupBtn').onclick=async()=>{
  const button=$('signupBtn');
- const full_name=$('signupName').value.trim();
+ const nameInput = $('signupName');
+const full_name = nameInput.value.trim().replace(/\s+/g, ' ').toUpperCase();
+nameInput.value = full_name;
+
+const namePattern = /^[A-ZÑ]+(?:[ '-][A-ZÑ]+)* [A-ZÑ]\. [A-ZÑ]+(?:[ '-][A-ZÑ]+)*$/;
+
+if (!namePattern.test(full_name)) {
+  say('signupStatus', 'Invalid name format. Use UPPERCASE letters in this format: FIRST NAME M. LAST NAME (example: JUAN P. DELA CRUZ).');
+  return;
+}
  const email=$('signupEmail').value.trim();
  const password=$('signupPassword').value;
  if(!full_name||!email||password.length<8){
