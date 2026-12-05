@@ -736,5 +736,143 @@ $('activityPhotoModal').addEventListener('click', function(e) {
   }
 });
 
+// ========================================
+// ADMIN: DUTY ATTENDANCE RECORDS
+// ========================================
+
+async function loadAdminDutyAttendance() {
+  const table = document.getElementById('adminDutyAttendanceTable');
+  const status = document.getElementById('adminDutyStatus');
+
+  table.innerHTML = `
+    <tr>
+      <td colspan="7" style="padding:12px">Loading duty records...</td>
+    </tr>
+  `;
+
+  status.textContent = '';
+
+  try {
+    // Retrieve all duty attendance records
+    const { data: records, error } = await db
+      .from('duty_attendance')
+      .select('*')
+      .order('duty_date', { ascending: false });
+
+    if (error) throw error;
+
+    if (!records || records.length === 0) {
+      table.innerHTML = `
+        <tr>
+          <td colspan="7" style="padding:12px">
+            No duty attendance records found.
+          </td>
+        </tr>
+      `;
+      return;
+    }
+
+    // Retrieve the corresponding member names
+    const memberIds = [...new Set(
+      records.map(record => record.member_user_id)
+    )];
+
+    const { data: members, error: memberError } = await db
+      .from('members')
+      .select('user_id, full_name')
+      .in('user_id', memberIds);
+
+    if (memberError) throw memberError;
+
+    const memberNames = new Map(
+      (members || []).map(member => [
+        member.user_id,
+        member.full_name
+      ])
+    );
+
+    table.innerHTML = '';
+
+    for (const record of records) {
+      const row = document.createElement('tr');
+
+      const values = [
+        record.duty_date || '—',
+        memberNames.get(record.member_user_id) || 'Unknown member',
+        record.am_time_in || '—',
+        record.am_time_out || '—',
+        record.pm_time_in || '—',
+        record.pm_time_out || '—'
+      ];
+
+      values.forEach(value => {
+        const cell = document.createElement('td');
+        cell.style.cssText =
+          'padding:10px;border-bottom:1px solid var(--line)';
+        cell.textContent = value;
+        row.appendChild(cell);
+      });
+
+      // Proof photograph
+      const proofCell = document.createElement('td');
+      proofCell.style.cssText =
+        'padding:10px;border-bottom:1px solid var(--line)';
+
+      if (record.proof_photo_path) {
+        const { data: photo, error: photoError } = await db.storage
+          .from('duty-proofs')
+          .createSignedUrl(record.proof_photo_path, 3600);
+
+        if (!photoError && photo?.signedUrl) {
+          const link = document.createElement('a');
+          link.href = photo.signedUrl;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.textContent = 'View Photo';
+          proofCell.appendChild(link);
+        } else {
+          proofCell.textContent = 'Unable to load photo';
+        }
+      } else {
+        proofCell.textContent = 'No photo submitted';
+      }
+
+      row.appendChild(proofCell);
+      table.appendChild(row);
+    }
+
+    status.textContent =
+      records.length + ' duty attendance record(s) loaded.';
+
+  } catch (error) {
+    console.error('Admin duty attendance error:', error);
+
+    table.innerHTML = `
+      <tr>
+        <td colspan="7" style="padding:12px">
+          Unable to load duty records.
+        </td>
+      </tr>
+    `;
+
+    status.textContent = 'Error: ' + error.message;
+  }
+}
+
+// Refresh button
+document.getElementById('refreshDutyAttendanceBtn')
+  .addEventListener('click', loadAdminDutyAttendance);
+
+// Automatically load records when the admin opens the Duty Attendance tab
+document.querySelectorAll(
+  '#adminPanel .admin-tabs button[data-tab]'
+).forEach(button => {
+  button.addEventListener('click', () => {
+    if (button.dataset.tab === 'dutyAttendanceTab') {
+      loadAdminDutyAttendance();
+    }
+  });
+});
+
 </script>
 </body></html>
