@@ -6,7 +6,7 @@
 <main class="wrap">
 <section id="authPanel" class="panel"><div class="grid">
 <div><h2>Member sign in</h2><p class="muted">Access your member profile, reports, and payment records.</p><div class="field"><label>Email address</label><input id="loginEmail" type="email" autocomplete="username"></div><div class="field"><label>Password</label><input id="loginPassword" type="password" autocomplete="current-password"></div><button class="btn" id="loginBtn">Sign in</button><div class="status" id="loginStatus"></div></div>
-<div><h2>Create member account</h2><p class="muted">Registration is automatic. Use your actual organizational details.</p><div class="field"><label>Full name *</label><input id="signupName" maxlength="120" required></div><div class="field"><label>Student ID</label><input id="signupStudentId" maxlength="60"></div><div class="field"><label>Course and year level</label><div class="grid"><input id="signupCourse" placeholder="Course"><input id="signupYear" placeholder="Year level"></div></div><div class="field"><label>Email address *</label><input id="signupEmail" type="email" autocomplete="email" required></div><div class="field"><label>Password (at least 8 characters) *</label><input id="signupPassword" type="password" minlength="8" autocomplete="new-password" required></div><button class="btn" id="signupBtn">Create account</button> <button class="btn secondary" id="resendConfirmationBtn" type="button">Resend confirmation email</button><div class="status" id="signupStatus"></div></div></div><div class="notice">Automatic registration creates a member account immediately. If email confirmation is enabled in Supabase Authentication settings, confirm your email before signing in. Only submit accurate details. Do not register on behalf of another person.</div></section>
+<div><h2>Create member account</h2><p class="muted">Registration is automatic. Use your actual organizational details.</p><div class="field"><label>Full name *</label><input id="signupName" maxlength="120" required></div><div class="field"><label>Student ID</label><input id="signupStudentId" maxlength="60"></div><div class="field"><label>Course and year level</label><div class="grid"><input id="signupCourse" placeholder="Course"><input id="signupYear" placeholder="Year level"></div></div><div class="field"><label>Email address *</label><input id="signupEmail" type="email" autocomplete="email" required></div><div class="field"><label>Password (at least 8 characters) *</label><input id="signupPassword" type="password" minlength="8" autocomplete="new-password" required></div><button class="btn" id="signupBtn">Create account</button><div class="status" id="signupStatus"></div></div></div><div class="notice">Members can create an account and access the portal immediately after successful registration. Only submit accurate details. Do not register on behalf of another person.</div></section>
 <section id="portalPanel" class="panel hidden"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h2>Member dashboard</h2><div class="muted" id="memberIdentity"></div></div><button class="btn secondary" id="logoutBtn">Sign out</button></div>
 <div class="tabs">
   <button class="btn secondary active" data-tab="profileTab">My profile</button>
@@ -226,53 +226,7 @@ async function enter(user) {
   button.disabled=false;
  }
 };
-$('resendConfirmationBtn').onclick = async () => {
-  console.log('RESEND BUTTON CLICKED');
 
-  const email = $('signupEmail').value.trim();
-
-  if (!email) {
-    say('signupStatus', 'Enter the email address you used to register.');
-    return;
-  }
-
-  const btn = $('resendConfirmationBtn');
-
-  btn.disabled = true;
-  say('signupStatus', 'Requesting a new confirmation email…');
-
-  try {
-    console.log('Sending resend request for:', email);
-
-    const { data, error } = await db.auth.resend({
-      type: 'signup',
-      email,
-      options: {
-        emailRedirectTo:
-          window.location.origin + window.location.pathname
-      }
-    });
-
-    console.log(
-  'RESEND RESPONSE:',
-  JSON.stringify({ data, error }, null, 2)
-);
-
-    say(
-      'signupStatus',
-      'Confirmation email request submitted. Check your inbox and spam folder.'
-    );
-
-    setTimeout(() => {
-      btn.disabled = false;
-    }, 60000);
-
-  } catch (err) {
-    console.error('RESEND ERROR:', err);
-    say('signupStatus', 'Unexpected error: ' + err.message);
-    btn.disabled = false;
-  }
-};
 $('loginBtn').onclick=async()=>{say('loginStatus','Signing in…');const {data,error}=await db.auth.signInWithPassword({email:$('loginEmail').value.trim(),password:$('loginPassword').value});if(error){say('loginStatus',error.message);return;}await enter(data.user);};
 $('logoutBtn').onclick=async()=>{await db.auth.signOut();currentUser=null;$('portalPanel').classList.add('hidden');$('authPanel').classList.remove('hidden');};
 $('uploadMemberPhoto').onclick = async () => {
