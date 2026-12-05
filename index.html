@@ -705,10 +705,20 @@ async function loadAdminReports(){
  const {data,error}=await db.from('member_reports').select('*').order('created_at',{ascending:false});
  if(error){body.innerHTML='<tr><td colspan="5" style="padding:12px">Could not load reports: '+esc(error.message)+'</td></tr>';return;}
  if(!data||!data.length){body.innerHTML='<tr><td colspan="5" style="padding:12px">No reports submitted yet.</td></tr>';return;}
- body.innerHTML=data.map(x=>'<tr><td style="padding:10px;border-bottom:1px solid var(--line)">'+esc(x.created_at?new Date(x.created_at).toLocaleString('en-PH'):'—')+'</td><td style="padding:10px;border-bottom:1px solid var(--line)">'+esc(x.title||'Untitled')+'</td><td style="padding:10px;border-bottom:1px solid var(--line)">'+esc(x.report_type||'—')+'</td><td style="padding:10px;border-bottom:1px solid var(--line)">'+esc(x.status||'Submitted')+'</td><td style="padding:10px;border-bottom:1px solid var(--line)"><button class="btn ghost small" data-view-report="'+esc(x.id)+'">View</button>
-<button class="btn ghost small" data-print-report="'+esc(x.id)+'">Print</button>
-<button class="btn ghost small" data-edit-report="'+esc(x.id)+'">Edit</button>
-<button class="btn ghost small" data-delete-report="'+esc(x.id)+'">Delete</button></td></tr>').join('');
+body.innerHTML = data.map(x => `
+  <tr>
+    <td style="padding:10px;border-bottom:1px solid var(--line)">${esc(x.created_at ? new Date(x.created_at).toLocaleString('en-PH') : '—')}</td>
+    <td style="padding:10px;border-bottom:1px solid var(--line)">${esc(x.title || 'Untitled')}</td>
+    <td style="padding:10px;border-bottom:1px solid var(--line)">${esc(x.report_type || '—')}</td>
+    <td style="padding:10px;border-bottom:1px solid var(--line)">${esc(x.status || 'Submitted')}</td>
+    <td style="padding:10px;border-bottom:1px solid var(--line)">
+      <button class="btn ghost small" data-view-report="${esc(x.id)}">View</button>
+      <button class="btn ghost small" data-print-report="${esc(x.id)}">Print</button>
+      <button class="btn ghost small" data-edit-report="${esc(x.id)}">Edit</button>
+      <button class="btn ghost small" data-delete-report="${esc(x.id)}">Delete</button>
+    </td>
+  </tr>
+`).join('');
  const reportFields=[['Report title','title'],['Report category','report_type'],['Incident date','incident_date'],['Incident time','incident_time'],['Location','location'],['Urgency','urgency'],['Date reported','date_reported'],['Time reported','time_reported'],['Response time','response_time'],['Incident type','incident_type'],['Affected person','affected_person'],['Affected person age','affected_age'],['Affected person sex','affected_sex'],['Affiliation','affected_affiliation'],['Contact number','affected_contact'],['Other persons involved','other_persons'],['Responding personnel','responding_personnel'],['First aid provided','first_aid_provided'],['Other actions taken','other_actions'],['Disposition','disposition'],['Witness 1','witness_one'],['Witness 2','witness_two'],['Supporting evidence','supporting_evidence'],['Prepared by','prepared_by'],['Preparer position','preparer_position'],['Details / additional narrative','details']];
  const reportValue=v=>v===null||v===undefined||v===''?'—':String(v);
  const show=x=>{detail.innerHTML='<h3>Submitted incident report</h3><p><strong>Submission status:</strong> '+esc(x.status||'Submitted')+' &nbsp; <strong>Submitted:</strong> '+esc(x.created_at?new Date(x.created_at).toLocaleString('en-PH'):'—')+'</p><table style="width:100%;border-collapse:collapse">'+reportFields.map(([label,key])=>'<tr><th style="text-align:left;vertical-align:top;padding:8px;border-bottom:1px solid var(--line);width:30%">'+esc(label)+'</th><td style="white-space:pre-wrap;padding:8px;border-bottom:1px solid var(--line)">'+esc(reportValue(x[key]))+'</td></tr>').join('')+'</table>';detail.classList.remove('hidden');};
