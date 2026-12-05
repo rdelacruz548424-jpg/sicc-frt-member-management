@@ -755,18 +755,26 @@ const getOfficerRank = (position) => {
     .replace(/[^a-z0-9]+/g, ' ')
     .trim();
 
-  // Required officer sequence
+  // 1–2. Executive officers
   if (p.includes('vice president')) return 1;
   if (/\bpresident\b/.test(p)) return 0;
 
+  // 3–4. Secretary
   if (p.includes('assistant secretary') || p.includes('asst secretary')) return 3;
   if (p.includes('secretary')) return 2;
 
+  // 5–6. Treasurer
   if (p.includes('assistant treasurer') || p.includes('asst treasurer')) return 5;
   if (p.includes('treasurer')) return 4;
 
-  if (p.includes('public information') || p === 'pio') return 6;
-  if (p.includes('public relations') || p === 'pro') return 7;
+  // 7. Auditor
+  if (p.includes('auditor')) return 6;
+
+  // 8. Public Information Officer
+  if (p.includes('public information') || p === 'pio') return 7;
+
+  // 9. Public Relations Officer
+  if (p.includes('public relations') || p === 'pro') return 8;
 
   return 90;
 };
