@@ -670,7 +670,79 @@ function applyBranding(v){brandSettings={...defaultBrand,...(v||{})};const b=bra
 async function loadBranding(){if(!db){applyBranding(defaultBrand);return;}const {data,error}=await db.from('site_settings').select('*').eq('id',1).maybeSingle();if(error){console.warn('Website customization settings unavailable:',error.message);applyBranding(defaultBrand);return;}applyBranding(data||defaultBrand);}
 function fillCustomizationForm(){const b=brandSettings||defaultBrand;$('cSiteTitle').value=b.site_title;$('cTagline').value=b.tagline;$('cHeroTitle').value=b.hero_title;$('cHeroDescription').value=b.hero_description;$('cPrimaryColor').value=b.primary_color;$('cAccentColor').value=b.accent_color;$('cLayoutWidth').value=b.layout_width;[['cShowAbout','show_about'],['cShowMembers','show_members'],['cShowActivities','show_activities'],['cShowGallery','show_gallery'],['cShowAnnouncements','show_announcements'],['cShowContact','show_contact']].forEach(([id,key])=>$(id).checked=b[key]);}
 async function saveBranding(){status('customizationStatus','Saving website settings…');try{let logo=brandSettings?.logo_url||null,icon=brandSettings?.favicon_url||null,school=brandSettings?.school_logo_url||null,pads=brandSettings?.pads_logo_url||null;if($('cLogoFile').files[0])logo=await upload($('cLogoFile').files[0],'branding');if($('cSchoolLogoFile').files[0])school=await upload($('cSchoolLogoFile').files[0],'branding');if($('cPadsLogoFile').files[0])pads=await upload($('cPadsLogoFile').files[0],'branding');if($('cFaviconFile').files[0])icon=await upload($('cFaviconFile').files[0],'branding');const payload={id:1,site_title:$('cSiteTitle').value.trim()||defaultBrand.site_title,tagline:$('cTagline').value.trim(),hero_title:$('cHeroTitle').value.trim(),hero_description:$('cHeroDescription').value.trim(),logo_url:logo,favicon_url:icon,school_logo_url:school,pads_logo_url:pads,primary_color:$('cPrimaryColor').value,accent_color:$('cAccentColor').value,layout_width:$('cLayoutWidth').value,show_about:$('cShowAbout').checked,show_members:$('cShowMembers').checked,show_activities:$('cShowActivities').checked,show_gallery:$('cShowGallery').checked,show_announcements:$('cShowAnnouncements').checked,show_contact:$('cShowContact').checked,updated_at:new Date().toISOString()};const {error}=await db.from('site_settings').upsert(payload,{onConflict:'id'});if(error)throw error;applyBranding(payload);$('cLogoFile').value='';$('cSchoolLogoFile').value='';$('cPadsLogoFile').value='';$('cFaviconFile').value='';status('customizationStatus','Website changes saved and published successfully.');}catch(e){status('customizationStatus','Could not save settings: '+e.message);}}
-async function loadPublic(){
+async function loadPublicGallery(){
+  const foldersEl = document.getElementById('galleryFolders');
+  const gridEl = document.getElementById('galleryGrid');
+
+  if (!foldersEl || !gridEl) return;
+
+  const { data: folders, error: folderError } = await db
+    .from('gallery_folders')
+    .select('id, title')
+    .eq('published', true)
+    .order('created_at', { ascending: false });
+
+  if (folderError) throw folderError;
+
+  if (!folders || folders.length === 0) {
+    foldersEl.innerHTML = '';
+    gridEl.innerHTML = empty('No gallery folders have been published yet.');
+    return;
+  }
+
+  const folderIds = folders.map(folder => folder.id);
+
+  const { data: photos, error: photoError } = await db
+    .from('gallery_photos')
+    .select('id, folder_id, image_url, caption, created_at')
+    .in('folder_id', folderIds)
+    .order('created_at', { ascending: false });
+
+  if (photoError) throw photoError;
+
+  const allPhotos = photos || [];
+
+  foldersEl.innerHTML =
+    '<button class="btn ghost small active" data-gallery-folder="all">All photos</button>' +
+    folders.map(folder =>
+      '<button class="btn ghost small" data-gallery-folder="' +
+      esc(folder.id) + '">' + esc(folder.title) + '</button>'
+    ).join('');
+
+  function renderPhotos(folderId) {
+    const selectedPhotos = folderId === 'all'
+      ? allPhotos
+      : allPhotos.filter(photo => photo.folder_id === folderId);
+
+    gridEl.innerHTML = selectedPhotos.length
+      ? selectedPhotos.map(photo =>
+          '<a class="gallery-item" href="' + esc(photo.image_url) +
+          '" target="_blank" rel="noopener">' +
+          '<img src="' + esc(photo.image_url) +
+          '" alt="' + esc(photo.caption || 'SICC-FRT gallery photograph') +
+          '" loading="lazy">' +
+          (photo.caption
+            ? '<div class="gallery-caption">' + esc(photo.caption) + '</div>'
+            : '') +
+          '</a>'
+        ).join('')
+      : empty('No photographs are available in this gallery folder yet.');
+  }
+
+  foldersEl.querySelectorAll('[data-gallery-folder]').forEach(button => {
+    button.addEventListener('click', () => {
+      foldersEl.querySelectorAll('[data-gallery-folder]').forEach(item => {
+        item.classList.remove('active');
+      });
+
+      button.classList.add('active');
+      renderPhotos(button.dataset.galleryFolder);
+    });
+  });
+
+  renderPhotos('all');
+}
+  async function loadPublic(){
  if(!db){setPublicError('Website setup is not complete yet. Supabase connection details must be added before live content can load.');return;}
  const [m,a,n]=await Promise.all([
   db.from('public_members').select('id,full_name,position,profile_photo_url,trainings').order('full_name'),
@@ -743,7 +815,7 @@ const officers = (m.data || [])
 :empty('Published activities will appear here.');
  if(n.error)$('announcementGrid').innerHTML=empty('Announcements could not be loaded.');
  else $('announcementGrid').innerHTML=(n.data||[]).length?(n.data||[]).map(x=>'<article class="announcement-card"><div class="date-label">'+esc(dateFmt(x.announcement_date))+'</div><h3>'+esc(x.title)+'</h3><p>'+esc(x.body)+'</p></article>').join(''):empty('There are no published announcements yet.');
- if(a.data?.length){const ids=a.data.map(x=>x.id);const p=await db.from('activity_photos').select('id,image_url,caption,activity_id').in('activity_id',ids).order('created_at',{ascending:false});const photos=!p.error?(p.data||[]):[];const folders=a.data.filter(x=>x.published);$('galleryFolders').innerHTML='<button class="btn ghost small active" data-gallery-folder="all">All activities</button>'+folders.map(x=>'<button class="btn ghost small" data-gallery-folder="'+esc(x.id)+'">'+esc(x.title)+'</button>').join('');const renderGallery=folder=>{const selected=folder==='all'?photos:photos.filter(x=>String(x.activity_id)===String(folder));let items=selected.map(x=>'<a class="gallery-item" href="'+esc(x.image_url)+'" target="_blank" rel="noopener" aria-label="'+esc(x.caption||'Open event photograph')+'"><img loading="lazy" src="'+esc(x.image_url)+'" alt="'+esc(x.caption||'SICC-FRT event photograph')+'"></a>');if(folder==='all'||!selected.length){const covers=folders.filter(x=>(folder==='all'||String(x.id)===String(folder))&&x.cover_image_url).filter(x=>!photos.some(p=>String(p.activity_id)===String(x.id)));items=items.concat(covers.map(x=>'<a class="gallery-item" href="'+esc(x.cover_image_url)+'" target="_blank" rel="noopener"><img loading="lazy" src="'+esc(x.cover_image_url)+'" alt="'+esc(x.title)+'"></a>'));} $('galleryGrid').innerHTML=items.length?items.join(''):empty('No photos have been added to this activity folder yet.');};$('galleryFolders').querySelectorAll('[data-gallery-folder]').forEach(b=>b.onclick=()=>{$('galleryFolders').querySelectorAll('button').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderGallery(b.dataset.galleryFolder);});renderGallery('all');}
+await loadPublicGallery();
 }
 if (configured) {
   db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
