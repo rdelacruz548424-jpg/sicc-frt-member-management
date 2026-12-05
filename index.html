@@ -387,6 +387,39 @@ footer{background:#122740;color:#d8e1eb;padding:42px 0 20px}.footer-grid{display
   }
 }
   </style>
+  <style>
+.officer-scroll {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto;
+  overflow-y: hidden;
+  gap: 18px;
+  padding: 10px 4px 20px;
+  scroll-behavior: smooth;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+}
+
+.officer-scroll .member-card {
+  flex: 0 0 230px;
+  min-width: 230px;
+  scroll-snap-align: start;
+}
+
+.officer-scroll::-webkit-scrollbar {
+  height: 8px;
+}
+
+.officer-scroll::-webkit-scrollbar-thumb {
+  background: #9e2d22;
+  border-radius: 10px;
+}
+
+.officer-scroll::-webkit-scrollbar-track {
+  background: #e5e7eb;
+  border-radius: 10px;
+}
+</style>
 </head>
   <div id="activityPhotoModal" class="activity-photo-modal" aria-hidden="true">
   <div class="activity-photo-content">
@@ -552,7 +585,42 @@ async function loadPublic(){
   db.from('activities').select('id,title,category,event_date,location,description,cover_image_url').eq('published',true).order('event_date',{ascending:false}),
   db.from('announcements').select('id,title,body,announcement_date').eq('published',true).order('announcement_date',{ascending:false})
  ]);
- const officers=(m.data||[]).filter(x=>/president|vice.?president|secretary|treasurer|auditor|pio|protocol|sergeant|officer|chairperson|chairman|chairwoman|coordinator/i.test(x.position||''));
+const officerOrder = [
+  'president',
+  'vice president',
+  'executive vice president',
+  'secretary',
+  'assistant secretary',
+  'treasurer',
+  'assistant treasurer',
+  'auditor',
+  'public information officer',
+  'pio',
+  'protocol officer',
+  'sergeant-at-arms',
+  'sergeant at arms'
+];
+
+const officers = (m.data || [])
+  .filter(x => /president|secretary|treasurer|auditor|pio|public information|protocol|sergeant|officer|chairperson|chairman|chairwoman|coordinator/i.test(x.position || ''))
+  .sort((a, b) => {
+    const getOrder = position => {
+      const p = (position || '').toLowerCase().trim();
+
+      if (p === 'president') return 0;
+      if (p.includes('vice president')) return 1;
+
+      const index = officerOrder.findIndex(
+        role => role !== 'president' &&
+                role !== 'vice president' &&
+                p.includes(role)
+      );
+
+      return index === -1 ? 99 : index + 2;
+    };
+
+    return getOrder(a.position) - getOrder(b.position);
+  });
  const members=(m.data||[]).filter(x=>!officers.includes(x));
  const memberCard=x=>'<article class="member-card"><button type="button" class="member-profile-trigger" data-profile-member="'+esc(x.id)+'" aria-label="View profile and trainings of '+esc(x.full_name)+'">'+(x.profile_photo_url?'<img class="avatar" src="'+esc(x.profile_photo_url)+'" alt="'+esc(x.full_name)+'" loading="lazy" decoding="async">':'<div class="avatar avatar-placeholder">'+esc(initials(x.full_name))+'</div>')+'</button><h3>'+esc(x.full_name)+'</h3><div class="member-role">'+esc(x.position||'SICC-FRT Member')+'</div></article>';
  if(m.error){$('officerGrid').innerHTML=empty('Member profiles could not be loaded. Check the Supabase setup.');$('memberGrid').innerHTML=empty('Member profiles could not be loaded. Check the Supabase setup.');}
