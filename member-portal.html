@@ -8,7 +8,12 @@
 <div><h2>Member sign in</h2><p class="muted">Access your member profile, reports, and payment records.</p><div class="field"><label>Email address</label><input id="loginEmail" type="email" autocomplete="username"></div><div class="field"><label>Password</label><input id="loginPassword" type="password" autocomplete="current-password"></div><button class="btn" id="loginBtn">Sign in</button><div class="status" id="loginStatus"></div></div>
 <div><h2>Create member account</h2><p class="muted">Registration is automatic. Use your actual organizational details.</p><div class="field"><label>Full name *</label><input id="signupName" maxlength="120" required></div><div class="field"><label>Student ID</label><input id="signupStudentId" maxlength="60"></div><div class="field"><label>Course and year level</label><div class="grid"><input id="signupCourse" placeholder="Course"><input id="signupYear" placeholder="Year level"></div></div><div class="field"><label>Email address *</label><input id="signupEmail" type="email" autocomplete="email" required></div><div class="field"><label>Password (at least 8 characters) *</label><input id="signupPassword" type="password" minlength="8" autocomplete="new-password" required></div><button class="btn" id="signupBtn">Create account</button> <button class="btn secondary" id="resendConfirmationBtn" type="button">Resend confirmation email</button><div class="status" id="signupStatus"></div></div></div><div class="notice">Automatic registration creates a member account immediately. If email confirmation is enabled in Supabase Authentication settings, confirm your email before signing in. Only submit accurate details. Do not register on behalf of another person.</div></section>
 <section id="portalPanel" class="panel hidden"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h2>Member dashboard</h2><div class="muted" id="memberIdentity"></div></div><button class="btn secondary" id="logoutBtn">Sign out</button></div>
-<div class="tabs"><button class="btn secondary active" data-tab="profileTab">My profile</button><button class="btn secondary" data-tab="reportsTab">My reports</button><button class="btn secondary" data-tab="paymentsTab">My payments</button></div>
+<div class="tabs">
+  <button class="btn secondary active" data-tab="profileTab">My profile</button>
+  <button class="btn secondary" data-tab="reportsTab">My reports</button>
+  <button class="btn secondary" data-tab="paymentsTab">My payments</button>
+  <button class="btn secondary" data-tab="dutyTab">Duty Attendance</button>
+</div>
 <section id="profileTab" class="tabContent"><h3>My membership information</h3><div class="photo-tools">
   <img id="memberPhotoPreview"
        style="width:112px;height:112px;border-radius:50%;object-fit:cover"
@@ -54,6 +59,41 @@
 <div class="field"><label>Details / additional narrative *</label><textarea id="reportDetails" maxlength="8000" required></textarea></div>
 <button class="btn" id="submitReport">Submit report</button><div class="status" id="reportStatus"></div></div><div><h3>My submitted reports</h3><div id="reportList" class="muted">Loading…</div></div></div></section>
 <section id="paymentsTab" class="tabContent hidden"><div class="grid"><div><h3>Submit payment for verification</h3><p class="muted">Submitting a payment does not mean it has been verified. Keep your official receipt.</p><div class="field"><label>Payment type</label><select id="paymentType"><option>Membership Dues</option><option>Contribution</option><option>Activity Payment</option><option>Other</option></select></div><div class="field"><label>Amount (PHP) *</label><input id="paymentAmount" type="number" min="0.01" step="0.01"></div><div class="field"><label>Payment date</label><input id="paymentDate" type="date"></div><div class="field"><label>Payment method</label><input id="paymentMethod" placeholder="Cash, GCash, bank transfer…"></div><div class="field"><label>Reference / receipt number</label><input id="paymentReference" maxlength="120"></div><div class="field"><label>Receipt or proof URL (optional)</label><input id="paymentProof" type="url" placeholder="https://…"></div><div class="field"><label>Notes</label><textarea id="paymentNotes" maxlength="1000"></textarea></div><button class="btn" id="submitPayment">Submit payment</button><div class="status" id="paymentStatus"></div></div><div><h3>My payment submissions</h3><div id="paymentList" class="muted">Loading…</div><h3 style="margin-top:22px">Verified ledger entries</h3><div id="ledgerList" class="muted">Loading…</div></div></div></section>
+  <section id="dutyTab" class="tabContent hidden">
+  <h3>Duty Attendance</h3>
+
+  <label for="dutyDate">Duty Date</label>
+  <input type="date" id="dutyDate">
+
+  <h4>Morning Duty (AM)</h4>
+  <label for="amTimeIn">Time In</label>
+  <input type="time" id="amTimeIn">
+
+  <label for="amTimeOut">Time Out</label>
+  <input type="time" id="amTimeOut">
+
+  <h4>Afternoon Duty (PM)</h4>
+  <label for="pmTimeIn">Time In</label>
+  <input type="time" id="pmTimeIn">
+
+  <label for="pmTimeOut">Time Out</label>
+  <input type="time" id="pmTimeOut">
+
+  <h4>Proof of Duty</h4>
+  <input type="file" id="dutyProofPhoto"
+         accept="image/jpeg,image/png,image/webp">
+
+  <p>JPG, PNG, or WebP. Maximum size: 5 MB.</p>
+
+  <button class="btn" id="submitDutyAttendance" type="button">
+    Submit Duty Attendance
+  </button>
+
+  <div id="dutyStatus" class="status"></div>
+
+  <h3>My Duty Records</h3>
+  <div id="myDutyRecords">Loading duty records...</div>
+</section>
 <section id="managerPanel" class="hidden" style="margin-top:26px">
  <div id="reportManager" class="hidden"><h3>Organization report review</h3><div id="allReports" class="muted">Loading reports…</div></div>
  <div id="financeManager" class="hidden" style="margin-top:24px"><h3>Finance management</h3>
