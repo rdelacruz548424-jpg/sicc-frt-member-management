@@ -761,12 +761,13 @@ const getOfficerRank = (position) => {
   if (/\bpresident\b/.test(p)) return 0;
 
   // Other officers
+   if (p.includes('secretary')) return 10;
   if (p.includes('assistant secretary')) return 11;
-  if (p.includes('secretary')) return 10;
+ 
 
-  if (p.includes('assistant treasurer')) return 21;
   if (p.includes('treasurer')) return 20;
-
+if (p.includes('assistant treasurer')) return 21;
+  
   if (p.includes('auditor')) return 30;
 
   if (p.includes('public information') || p === 'pio') return 40;
