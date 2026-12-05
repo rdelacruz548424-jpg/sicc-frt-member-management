@@ -345,6 +345,160 @@ if (updateError) {
     button.disabled = false;
   }
 };
+  // Set today's date by default
+$('dutyDate').value = new Date().toISOString().slice(0, 10);
+
+// Submit duty attendance
+$('submitDutyAttendance').onclick = async () => {
+  const button = $('submitDutyAttendance');
+
+  const dutyDate = $('dutyDate').value;
+  const amIn = $('amTimeIn').value || null;
+  const amOut = $('amTimeOut').value || null;
+  const pmIn = $('pmTimeIn').value || null;
+  const pmOut = $('pmTimeOut').value || null;
+  const file = $('dutyProofPhoto').files[0];
+
+  if (!currentUser) {
+    say('dutyStatus', 'Please sign in again.');
+    return;
+  }
+
+  if (!dutyDate) {
+    say('dutyStatus', 'Please select a duty date.');
+    return;
+  }
+
+  if (!amIn && !amOut && !pmIn && !pmOut) {
+    say('dutyStatus', 'Enter at least one duty time.');
+    return;
+  }
+
+  if ((amIn && !amOut) || (!amIn && amOut) ||
+      (pmIn && !pmOut) || (!pmIn && pmOut)) {
+    say('dutyStatus', 'Please provide both Time In and Time Out for each duty period.');
+    return;
+  }
+
+  if (file && !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+    say('dutyStatus', 'Only JPG, PNG, and WebP photos are allowed.');
+    return;
+  }
+
+  if (file && file.size > 5 * 1024 * 1024) {
+    say('dutyStatus', 'Photo must not exceed 5 MB.');
+    return;
+  }
+
+  button.disabled = true;
+  say('dutyStatus', 'Saving duty attendance...');
+
+  try {
+    let proofPath = null;
+
+    if (file) {
+      const extension = file.type === 'image/jpeg' ? 'jpg' :
+                        file.type === 'image/png' ? 'png' : 'webp';
+
+      proofPath = currentUser.id + '/' + dutyDate + '-' +
+                  Date.now() + '.' + extension;
+
+      const { error: uploadError } = await db.storage
+        .from('duty-proofs')
+        .upload(proofPath, file, {
+          contentType: file.type,
+          upsert: false
+        });
+
+      if (uploadError) throw uploadError;
+    }
+
+    const { error } = await db
+      .from('duty_attendance')
+      .insert({
+        member_user_id: currentUser.id,
+        duty_date: dutyDate,
+        am_time_in: amIn,
+        am_time_out: amOut,
+        pm_time_in: pmIn,
+        pm_time_out: pmOut,
+        proof_photo_path: proofPath
+      });
+
+    if (error) throw error;
+
+    say('dutyStatus', 'Duty attendance submitted successfully.');
+
+    $('amTimeIn').value = '';
+    $('amTimeOut').value = '';
+    $('pmTimeIn').value = '';
+    $('pmTimeOut').value = '';
+    $('dutyProofPhoto').value = '';
+
+    await loadMyDutyRecords();
+
+  } catch (error) {
+    console.error('Duty attendance error:', error);
+    say('dutyStatus', 'Submission failed: ' + error.message);
+  } finally {
+    button.disabled = false;
+  }
+};
+
+// Load member's duty records
+async function loadMyDutyRecords() {
+  const container = $('myDutyRecords');
+
+  const { data, error } = await db
+    .from('duty_attendance')
+    .select('*')
+    .eq('member_user_id', currentUser.id)
+    .order('duty_date', { ascending: false });
+
+  if (error) {
+    container.textContent = 'Unable to load records: ' + error.message;
+    return;
+  }
+
+  if (!data.length) {
+    container.textContent = 'No duty attendance records yet.';
+    return;
+  }
+
+  container.innerHTML = '';
+
+  for (const record of data) {
+    const item = document.createElement('div');
+    item.className = 'row';
+
+    const details = document.createElement('div');
+    details.innerHTML =
+      '<strong>' + esc(record.duty_date) + '</strong><br>' +
+      'AM: ' + esc(record.am_time_in || '—') + ' – ' +
+      esc(record.am_time_out || '—') + '<br>' +
+      'PM: ' + esc(record.pm_time_in || '—') + ' – ' +
+      esc(record.pm_time_out || '—');
+
+    item.appendChild(details);
+
+    if (record.proof_photo_path) {
+      const { data: photo } = await db.storage
+        .from('duty-proofs')
+        .createSignedUrl(record.proof_photo_path, 3600);
+
+      if (photo?.signedUrl) {
+        const link = document.createElement('a');
+        link.href = photo.signedUrl;
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.textContent = 'View proof photo';
+        item.appendChild(link);
+      }
+    }
+
+    container.appendChild(item);
+  }
+}
 $('savePosition').onclick=async()=>{const position=$('memberPosition').value.trim();const {error}=await db.rpc('set_member_position',{new_position:position||null});say('positionStatus',error?'Could not save position: '+error.message:'Position saved.');if(!error)await refresh();};
 function to24HourTime(value){if(!value.trim())return null;const m=value.trim().match(/^(0?[1-9]|1[0-2]):([0-5][0-9])\s*(AM|PM)$/i);if(!m)return false;let h=Number(m[1])%12;if(m[3].toUpperCase()==='PM')h+=12;return String(h).padStart(2,'0')+':'+m[2]+':00';}
 $('submitReport').onclick=async()=>{const payload={report_type:$('reportType').value,title:$('reportTitle').value.trim(),incident_date:$('reportDate').value||null,location:$('reportLocation').value.trim()||null,urgency:$('reportUrgency').value,details:$('reportDetails').value.trim(),incident_time:to24HourTime($('incidentTime').value),date_reported:$('dateReported').value||null,time_reported:to24HourTime($('timeReported').value),response_time:to24HourTime($('responseTime').value),incident_type:$('incidentType').value||null,affected_person:$('affectedPerson').value.trim()||null,affected_age:$('affectedAge').value.trim()||null,affected_sex:$('affectedSex').value.trim()||null,affected_affiliation:$('affectedAffiliation').value.trim()||null,affected_contact:$('affectedContact').value.trim()||null,other_persons:$('otherPersons').value.trim()||null,responding_personnel:$('respondingPersonnel').value.trim()||null,first_aid_provided:$('firstAidProvided').value.trim()||null,other_actions:$('otherActions').value.trim()||null,disposition:$('disposition').value.trim()||null,witness_one:$('witnessOne').value.trim()||null,witness_two:$('witnessTwo').value.trim()||null,supporting_evidence:$('supportingEvidence').value.trim()||null,prepared_by:$('preparedBy').value.trim()||null,preparer_position:$('preparerPosition').value.trim()||null};if(payload.incident_time===false||payload.time_reported===false||payload.response_time===false){say('reportStatus','Enter times in 12-hour format, such as 08:30 AM or 02:15 PM.');return;}if(!payload.title||!payload.date_reported||!payload.incident_type||!payload.responding_personnel||!payload.prepared_by||!payload.details){say('reportStatus','Complete all required fields marked with *.');return;}const {error}=await db.from('member_reports').insert(payload);say('reportStatus',error?error.message:'Report submitted successfully.');if(!error){$('reportTitle').value='';$('reportDetails').value='';await refresh();}};
