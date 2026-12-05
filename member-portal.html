@@ -9,7 +9,29 @@
 <div><h2>Create member account</h2><p class="muted">Registration is automatic. Use your actual organizational details.</p><div class="field"><label>Full name *</label><input id="signupName" maxlength="120" required></div><div class="field"><label>Student ID</label><input id="signupStudentId" maxlength="60"></div><div class="field"><label>Course and year level</label><div class="grid"><input id="signupCourse" placeholder="Course"><input id="signupYear" placeholder="Year level"></div></div><div class="field"><label>Email address *</label><input id="signupEmail" type="email" autocomplete="email" required></div><div class="field"><label>Password (at least 8 characters) *</label><input id="signupPassword" type="password" minlength="8" autocomplete="new-password" required></div><button class="btn" id="signupBtn">Create account</button> <button class="btn secondary" id="resendConfirmationBtn" type="button">Resend confirmation email</button><div class="status" id="signupStatus"></div></div></div><div class="notice">Automatic registration creates a member account immediately. If email confirmation is enabled in Supabase Authentication settings, confirm your email before signing in. Only submit accurate details. Do not register on behalf of another person.</div></section>
 <section id="portalPanel" class="panel hidden"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h2>Member dashboard</h2><div class="muted" id="memberIdentity"></div></div><button class="btn secondary" id="logoutBtn">Sign out</button></div>
 <div class="tabs"><button class="btn secondary active" data-tab="profileTab">My profile</button><button class="btn secondary" data-tab="reportsTab">My reports</button><button class="btn secondary" data-tab="paymentsTab">My payments</button></div>
-<section id="profileTab" class="tabContent"><h3>My membership information</h3><div id="profileInfo" class="muted">Loading profile…</div><div class="field" style="max-width:520px;margin-top:18px"><label for="memberPosition">Position in the organization</label><input id="memberPosition" maxlength="120" placeholder="e.g., President, Team Leader, Member"><button class="btn" id="savePosition" style="margin-top:10px">Save position</button><div class="status" id="positionStatus"></div></div></section>
+<section id="profileTab" class="tabContent"><h3>My membership information</h3><div class="photo-tools">
+  <img id="memberPhotoPreview"
+       style="width:112px;height:112px;border-radius:50%;object-fit:cover"
+       alt="Member profile photo"
+       hidden>
+
+  <div>
+    <label for="memberPhotoInput">
+      <strong>Profile Photo</strong>
+    </label>
+
+    <input id="memberPhotoInput"
+           type="file"
+           accept="image/jpeg,image/png,image/webp">
+
+    <button class="btn" id="uploadMemberPhoto" type="button">
+      Upload Photo
+    </button>
+
+    <p>JPG, PNG, or WebP. Maximum size: 5 MB.</p>
+    <div id="photoStatus" class="status"></div>
+  </div>
+</div><div id="profileInfo" class="muted">Loading profile…</div><div class="field" style="max-width:520px;margin-top:18px"><label for="memberPosition">Position in the organization</label><input id="memberPosition" maxlength="120" placeholder="e.g., President, Team Leader, Member"><button class="btn" id="savePosition" style="margin-top:10px">Save position</button><div class="status" id="positionStatus"></div></div></section>
 <section id="reportsTab" class="tabContent hidden"><div class="grid"><div><h3>Submit a report</h3><div class="field"><label>Report category</label><select id="reportType"><option>Incident / First Aid</option><option>Activity / Duty</option><option>Equipment</option><option>Attendance</option><option>General Concern</option></select></div><div class="field"><label>Report title *</label><input id="reportTitle" maxlength="180"></div><div class="field"><label>Date</label><input id="reportDate" type="date"></div><div class="field"><label>Location</label><input id="reportLocation" maxlength="180"></div><div class="field"><label>Urgency</label><select id="reportUrgency"><option>Normal</option><option>Low</option><option>High</option><option>Urgent</option></select></div><div class="field"><label>Incident time</label><input id="incidentTime" type="text" inputmode="text" placeholder="hh:mm AM/PM" autocomplete="off"></div>
 <div class="field"><label>Date reported *</label><input id="dateReported" type="date" required></div>
 <div class="field"><label>Time reported</label><input id="timeReported" type="text" inputmode="text" placeholder="hh:mm AM/PM" autocomplete="off"></div>
