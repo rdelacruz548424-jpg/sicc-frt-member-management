@@ -273,15 +273,25 @@ $('uploadMemberPhoto').onclick = async () => {
       throw uploadError;
     }
 
-    const { error: updateError } = await db
-      .from('members')
-      .update({ photo_path: photoPath })
-      .eq('user_id', currentUser.id);
+  // Generate the public URL of the uploaded photo
+const { data: publicPhoto } = db.storage
+  .from('member-photos')
+  .getPublicUrl(photoPath);
 
-    if (updateError) {
-      throw updateError;
-    }
+const photoUrl = publicPhoto.publicUrl;
 
+// Save both the storage path and public URL
+const { error: updateError } = await db
+  .from('members')
+  .update({
+    photo_path: photoPath,
+    profile_photo_url: photoUrl
+  })
+  .eq('user_id', currentUser.id);
+
+if (updateError) {
+  throw updateError;
+}
     $('memberPhotoInput').value = '';
 
     say('photoStatus', 'Profile photo uploaded successfully.');
